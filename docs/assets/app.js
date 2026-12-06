@@ -2524,10 +2524,11 @@ function start() {
       if (!el || !BY[el.dataset.id]) return;
       if (e.target.tagName === 'INPUT' && e.target.closest('.lk')) e.target.dataset.dirty = '1';
       compute(BY[el.dataset.id], el);
+      countCalc(BY[el.dataset.id]);
     });
     main.addEventListener('change', e => {
       const el = e.target.closest('.card');
-      if (el && BY[el.dataset.id] && (e.target.type === 'checkbox' || e.target.type === 'radio' || e.target.tagName === 'SELECT')) compute(BY[el.dataset.id], el);
+      if (el && BY[el.dataset.id] && (e.target.type === 'checkbox' || e.target.type === 'radio' || e.target.tagName === 'SELECT')) { compute(BY[el.dataset.id], el); countCalc(BY[el.dataset.id]); }
     });
     main.addEventListener('click', e => {
       const b = e.target.closest('[data-act]');
@@ -2560,6 +2561,7 @@ function start() {
   goHash();
   window.addEventListener('hashchange', goHash);
   pwa();
+  stats();
 }
 
 /* ---------- PWA: servis çalışanı ve kurulum ---------- */
@@ -2592,5 +2594,23 @@ function pwa() {
   });
 }
 start();
+
+/* Anonim kullanım sayımı (GoatCounter, çerezsiz): yalnız açılan sayfa ve hesaplanan kartın adı gider.
+   Girilen ölçümler ve hasta bilgileri hiçbir zaman gönderilmez. Yerel denemeler ve otomatik testler sayılmaz. */
+const GC_URL = 'https://drhuseyinkaradag.goatcounter.com/count';
+function stats() {
+  if (!/\.github\.io$/.test(location.hostname) || navigator.webdriver) return;
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = GC_URL;
+  document.head.appendChild(s);
+}
+const COUNTED = new Set();
+function countCalc(c) {
+  if (!c || COUNTED.has(c.id)) return;
+  const gc = window.goatcounter;
+  if (!gc || typeof gc.count !== 'function') return;
+  COUNTED.add(c.id);
+  try { gc.count({ path: 'hesaplama/' + c.id, title: String(c.t || c.id), event: true }); } catch (e) { /* sayım başarısız: hesap etkilenmez */ }
+}
 
 })();

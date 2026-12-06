@@ -154,6 +154,7 @@ ABOUT = {
 <h2>Gizlilik</h2>
 <p>Girdiğiniz değerler yalnızca tarayıcınızda işlenir; hiçbir sunucuya gönderilmez. Hasta bilgileri sayfalar arasında yalnızca açık sekmede tutulur ve sekme kapanınca silinir. Cihazınızda kalıcı olarak saklanan tek tercih, seçtiğiniz vücut yüzey alanı formülüdür. Çerez, analitik ya da üçüncü taraf takip kodu kullanılmaz; yazı tipleri de sitenin içinden yüklenir.</p>
 <p>Site GitHub Pages üzerinde barındırılır. GitHub, sunucu erişim kayıtlarını (örneğin IP adresi) kendi gizlilik bildirimine göre işler.</p>
+<p>Sitenin ne kadar kullanıldığını görmek için GoatCounter ile çerezsiz, anonim sayım yapılır: açılan sayfa, hangi hesaplayıcının kullanıldığı (yalnızca kartın adı), tarayıcı, ekran boyutu, ülke ve siteye gelinen adres. Girdiğiniz ölçümler ve hasta bilgileri bu sayıma hiçbir zaman dahil edilmez; ziyaretçiyi tanımlayan bir bilgi saklanmaz.</p>
 <h2>Sorumluluk reddi</h2>
 <p>EkoKat klinik karar destek ve eğitim amaçlıdır; tıbbi cihaz değildir. Sonuçlar ölçüm kalitesine, kullanılan denklemin geçerlilik aralığına ve kılavuzların yorumuna bağlıdır. Tanı ve tedavi kararı, hastayı değerlendiren hekimin klinik yargısına aittir. Kritik kararlardan önce değerleri ve eşikleri özgün kaynaklarından doğrulayın.</p>
 <h2>İletişim ve katkı</h2>
@@ -182,6 +183,7 @@ ABOUT = {
 <h2>Privacy</h2>
 <p>The values you enter are processed only in your browser and are never sent to a server. Patient details are kept across pages in the open tab only and are deleted when the tab closes. The one preference stored on your device is the body surface area formula you choose. There are no cookies, analytics or third-party trackers, and the fonts are served from the site itself.</p>
 <p>The site is hosted on GitHub Pages. GitHub processes server access logs (such as IP addresses) under its own privacy statement.</p>
+<p>To see how much the site is used, GoatCounter records cookie-free, anonymous counts: the page opened, which calculator was used (the card name only), browser, screen size, country and referring address. The measurements and patient details you enter are never included, and nothing that identifies a visitor is stored.</p>
 <h2>Disclaimer</h2>
 <p>EkoKat is intended for clinical decision support and education; it is not a medical device. Results depend on measurement quality, the validity range of each equation and how the guidelines are interpreted. Diagnosis and treatment decisions rest with the clinical judgement of the physician caring for the patient. Check values and thresholds against the original sources before any critical decision.</p>
 <h2>Contact and contributions</h2>
