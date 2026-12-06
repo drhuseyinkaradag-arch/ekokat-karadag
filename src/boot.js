@@ -1,0 +1,137 @@
+/* boot.js — sayfa başlangıcı, olaylar, derin bağlantı, PWA */
+function setPatientFromInput(t) {
+  if (!t || !t.name) return;
+  P[t.name] = t.tagName === 'SELECT' ? t.value : num(t.value);
+  if (t.name === 'method') { try { localStorage.setItem('ekokat-bsa', t.value); } catch (er) { /* yok */ } }
+  saveP();
+  refreshLinked();
+}
+function resetPatient(blank) {
+  P = blank ? { sex: P.sex, method: P.method } : Object.assign({}, P0, { method: P.method });
+  saveP();
+  $('#pt').innerHTML = patientHTML();
+  $$('#main .lk input').forEach(i => { delete i.dataset.dirty; });
+  refreshLinked();
+}
+function flash(el) {
+  if (!el) return;
+  el.classList.remove('hl');
+  void el.offsetWidth;
+  el.classList.add('hl');
+  setTimeout(() => el.classList.remove('hl'), 2200);
+}
+function goHash() {
+  const id = decodeURIComponent((location.hash || '').slice(1));
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  requestAnimationFrame(() => { el.scrollIntoView({ block: 'start' }); if (el.classList.contains('card')) flash(el); });
+}
+let toastT = null;
+function toast(msg, act, fn) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = `<span>${msg}</span>${act ? `<button type="button" class="btn">${act}</button>` : ''}`;
+  t.hidden = false;
+  if (act && fn) t.querySelector('button').addEventListener('click', fn);
+  clearTimeout(toastT);
+  if (!act) toastT = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+function start() {
+  const main = $('#main');
+  renderNav();
+  /* Hasta paneli (hesaplayıcı sayfalarında) */
+  const ptf = $('#pt');
+  if (ptf) {
+    ptf.innerHTML = patientHTML();
+    $('#chip').innerHTML = chipHTML();
+    if (window.innerWidth < 700) $('#ptBox').removeAttribute('open');
+    ptf.addEventListener('input', e => setPatientFromInput(e.target));
+    ptf.addEventListener('change', e => { if (e.target.tagName === 'SELECT') setPatientFromInput(e.target); });
+    $('#ptReset').addEventListener('click', () => resetPatient(false));
+    $('#ptClear').addEventListener('click', () => resetPatient(true));
+  }
+  /* Ön-işlenmiş kartları bağla; hasta sekmede değiştiyse bağlı alanları güncelle */
+  if (isCalcGroup(SITE.group)) {
+    const view = $('#view');
+    if (view && $('.card', view)) {
+      $$('.card', view).forEach(el => { const fg = el.querySelector('.fig'); if (fg && figRO) figRO.observe(fg); });
+      refreshLinked();
+    } else renderGroup();
+  }
+  /* Kart olayları (sayfa ve arama sonuçları) */
+  if (main) {
+    main.addEventListener('input', e => {
+      const el = e.target.closest('.card');
+      if (!el || !BY[el.dataset.id]) return;
+      if (e.target.tagName === 'INPUT' && e.target.closest('.lk')) e.target.dataset.dirty = '1';
+      compute(BY[el.dataset.id], el);
+    });
+    main.addEventListener('change', e => {
+      const el = e.target.closest('.card');
+      if (el && BY[el.dataset.id] && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) compute(BY[el.dataset.id], el);
+    });
+    main.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const el = b.closest('.card'), c = el && BY[el.dataset.id];
+      if (!c) return;
+      if (b.dataset.act === 'copy') doCopy(b, copyText(c, el));
+      if (b.dataset.act === 'reset') {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = cardHTML(c, el.dataset.px || '');
+        const nu = tmp.firstElementChild;
+        el.replaceWith(nu);
+        mount(nu);
+      }
+    });
+  }
+  /* Arama */
+  const q = $('#q');
+  if (q) {
+    let tq = null;
+    q.addEventListener('input', e => {
+      clearTimeout(tq);
+      const s = e.target.value.trim();
+      tq = setTimeout(() => renderSearch(s.length >= 2 ? s : ''), 160);
+    });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; renderSearch(''); } });
+  }
+  /* Dil bağlantısı: aynı karta götür */
+  $$('[data-alt]').forEach(a => a.addEventListener('click', () => { if (location.hash) a.href = a.href.split('#')[0] + location.hash; }));
+  goHash();
+  window.addEventListener('hashchange', goHash);
+  pwa();
+}
+
+/* ---------- PWA: servis çalışanı ve kurulum ---------- */
+function pwa() {
+  let deferred = null;
+  const btns = () => $$('[data-install]');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btns().forEach(b => { b.hidden = false; }); });
+  window.addEventListener('appinstalled', () => { deferred = null; btns().forEach(b => { b.hidden = true; }); toast(L('Uygulama kuruldu.', 'App installed.')); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-install]');
+    if (!b || !deferred) return;
+    deferred.prompt();
+    Promise.resolve(deferred.userChoice).then(() => { deferred = null; btns().forEach(x => { x.hidden = true; }); }, () => {});
+  });
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  const had = !!navigator.serviceWorker.controller;
+  let shown = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had || shown) return;
+    shown = true;
+    toast(L('Yeni sürüm hazır.', 'A new version is ready.'), L('Yenile', 'Reload'), () => location.reload());
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(SITE.base + 'sw.js').then(reg => {
+      if (!had && reg.installing) reg.installing.addEventListener('statechange', ev => {
+        if (ev.target.state === 'activated') toast(L('Site artık internetsiz de açılır.', 'The site now works offline.'));
+      });
+    }).catch(() => { /* kayıt başarısız: site yine çalışır */ });
+  });
+}
+start();

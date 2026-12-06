@@ -1,0 +1,75 @@
+/* refs.js — kaynaklar (Vancouver; DOI'ler PubMed üzerinden doğrulandı) */
+const REFS = {
+  isselbacher22: ['Isselbacher EM, Preventza O, Hamilton Black J 3rd, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation. 2022;146(24):e334-e482.', '10.1161/CIR.0000000000001106', 'ACC/AHA 2022', 'k'],
+  mazzolai24: ['Mazzolai L, Teixido-Tura G, Lanzi S, et al. 2024 ESC Guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J. 2024;45(36):3538-3700.', '10.1093/eurheartj/ehae179', 'ESC 2024', 'k'],
+  baumgartner20: ['Baumgartner H, De Backer J, Babu-Narayan SV, et al. 2020 ESC Guidelines for the management of adult congenital heart disease. Eur Heart J. 2021;42(6):563-645.', '10.1093/eurheartj/ehaa554', 'ESC ACHD 2020', 'k'],
+  gurvitz25: ['Gurvitz M, Krieger EV, Fuller S, et al. 2025 ACC/AHA/HRS/ISACHD/SCAI guideline for the management of adults with congenital heart disease. Circulation. 2025' + L(' (çevrimiçi, 18 Aralık 2025).', ' (online 18 Dec 2025).'), '10.1161/CIR.0000000000001402', 'ACC/AHA ACHD 2025', 'k'],
+  humbert22: ['Humbert M, Kovacs G, Hoeper MM, et al. 2022 ESC/ERS Guidelines for the diagnosis and treatment of pulmonary hypertension. Eur Heart J. 2022;43(38):3618-3731.', '10.1093/eurheartj/ehac237', 'ESC/ERS 2022', 'k'],
+  ivy24: ['Ivy D, et al. Embracing the challenges of neonatal and paediatric pulmonary hypertension (7th World Symposium on Pulmonary Hypertension). Eur Respir J. 2024;64(4):2401345.', '10.1183/13993003.01345-2024', L('7. WSPH 2024', '7th WSPH 2024'), 'k'],
+  abman15: ['Abman SH, Hansmann G, Archer SL, et al. Pediatric pulmonary hypertension: guidelines from the American Heart Association and American Thoracic Society. Circulation. 2015;132(21):2037-99.', '10.1161/CIR.0000000000000329', 'AHA/ATS 2015', 'k'],
+  praz25: ['Praz F, Borger MA, Lanz J, et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J. 2025.', '10.1093/eurheartj/ehaf194', 'ESC/EACTS 2025', 'k'],
+  feltes11: ['Feltes TF, Bacha E, Beekman RH 3rd, et al. Indications for cardiac catheterization and intervention in pediatric cardiac disease: a scientific statement from the American Heart Association. Circulation. 2011;123(22):2607-52.', '10.1161/CIR.0b013e31821b1f10', 'AHA 2011', 'k'],
+  mccrindle17: ['McCrindle BW, Rowley AH, Newburger JW, et al. Diagnosis, treatment, and long-term management of Kawasaki disease: a scientific statement for health professionals from the American Heart Association. Circulation. 2017;135(17):e927-e999.', '10.1161/CIR.0000000000000484', 'AHA 2017 Kawasaki', 'k'],
+  monagle12: ['Monagle P, Chan AKC, Goldenberg NA, et al. Antithrombotic therapy in neonates and children: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed: American College of Chest Physicians evidence-based clinical practice guidelines. Chest. 2012;141(2 Suppl):e737S-e801S.', '10.1378/chest.11-2308', 'CHEST 2012', 'k'],
+  flynn17: ['Flynn JT, Kaelber DC, Baker-Smith CM, et al. Clinical practice guideline for screening and management of high blood pressure in children and adolescents. Pediatrics. 2017;140(3):e20171904.', '10.1542/peds.2017-1904', 'AAP 2017', 'k'],
+  zoghbi17: ['Zoghbi WA, Adams D, Bonow RO, et al. Recommendations for noninvasive evaluation of native valvular regurgitation: a report from the American Society of Echocardiography. J Am Soc Echocardiogr. 2017;30(4):303-71.', '10.1016/j.echo.2017.01.007', 'ASE 2017', 'e'],
+  baum17: ['Baumgartner H, Hung J, Bermejo J, et al. Recommendations on the echocardiographic assessment of aortic valve stenosis: a focused update from the EACVI and ASE. J Am Soc Echocardiogr. 2017;30(4):372-92.', '10.1016/j.echo.2017.02.009', 'EACVI/ASE 2017', 'e'],
+  baum09: ['Baumgartner H, Hung J, Bermejo J, et al. Echocardiographic assessment of valve stenosis: EAE/ASE recommendations for clinical practice. J Am Soc Echocardiogr. 2009;22(1):1-23.', '10.1016/j.echo.2008.11.029', 'EAE/ASE 2009', 'e'],
+  lang15: ['Lang RM, Badano LP, Mor-Avi V, et al. Recommendations for cardiac chamber quantification by echocardiography in adults: an update from the ASE and EACVI. J Am Soc Echocardiogr. 2015;28(1):1-39.e14.', '10.1016/j.echo.2014.10.003', 'ASE/EACVI 2015', 'e'],
+  rudski10: ['Rudski LG, Lai WW, Afilalo J, et al. Guidelines for the echocardiographic assessment of the right heart in adults. J Am Soc Echocardiogr. 2010;23(7):685-713.', '10.1016/j.echo.2010.05.010', L('ASE 2010 sağ kalp', 'ASE 2010 right heart'), 'e'],
+  lopez10: ['Lopez L, Colan SD, Frommelt PC, et al. Recommendations for quantification methods during the performance of a pediatric echocardiogram. J Am Soc Echocardiogr. 2010;23(5):465-95.', '10.1016/j.echo.2010.03.019', L('ASE 2010 pediatrik', 'ASE 2010 paediatric'), 'e'],
+  nagueh16: ['Nagueh SF, Smiseth OA, Appleton CP, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography: an update from the ASE and EACVI. J Am Soc Echocardiogr. 2016;29(4):277-314.', '10.1016/j.echo.2016.01.011', 'ASE/EACVI 2016', 'e'],
+  lopez17: ['Lopez L, Colan S, Stylianou M, et al. Relationship of echocardiographic z scores adjusted for body surface area to age, sex, race, and ethnicity: the Pediatric Heart Network Normal Echocardiogram Database. Circ Cardiovasc Imaging. 2017;10(11):e006979.', '10.1161/CIRCIMAGING.117.006979', 'PHN 2017', 'n'],
+  devereux12: ['Devereux RB, de Simone G, Arnett DK, et al. Normal limits in relation to age, body size and gender of two-dimensional echocardiographic aortic root dimensions in persons ≥15 years of age. Am J Cardiol. 2012;110(8):1189-94.', '10.1016/j.amjcard.2012.05.063', 'Devereux 2012', 'n'],
+  mccrindle07: ['McCrindle BW, Li JS, Minich LL, et al. Coronary artery involvement in children with Kawasaki disease: risk factors from analysis of serial normalized measurements. Circulation. 2007;116(2):174-9.', '10.1161/CIRCULATIONAHA.107.690875', L('Boston koroner', 'Boston coronary'), 'n'],
+  loeys10: ['Loeys BL, Dietz HC, Braverman AC, et al. The revised Ghent nosology for the Marfan syndrome. J Med Genet. 2010;47(7):476-85.', '10.1136/jmg.2009.072785', 'Ghent 2010', 'n'],
+  nakata84: ['Nakata S, Imai Y, Takanashi Y, et al. A new method for the quantitative standardization of cross-sectional areas of the pulmonary arteries in congenital heart diseases with decreased pulmonary blood flow. J Thorac Cardiovasc Surg. 1984;88(4):610-9.', '', 'Nakata 1984', 'n'],
+  haycock78: ['Haycock GB, Schwartz GJ, Wisotsky DH. Geometric method for measuring body surface area: a height-weight formula validated in infants, children, and adults. J Pediatr. 1978;93(1):62-6.', '10.1016/s0022-3476(78)80601-5', 'Haycock 1978', 'f'],
+  mosteller87: ['Mosteller RD. Simplified calculation of body-surface area. N Engl J Med. 1987;317(17):1098.', '10.1056/NEJM198710223171717', 'Mosteller 1987', 'f'],
+  dubois16: ['Du Bois D, Du Bois EF. A formula to estimate the approximate surface area if height and weight be known. Arch Intern Med. 1916;17(6):863-71.', '', 'DuBois 1916', 'f'],
+  lafarge70: ['LaFarge CG, Miettinen OS. The estimation of oxygen consumption. Cardiovasc Res. 1970;4(1):23-30.', '10.1093/cvr/4.1.23', 'LaFarge 1970', 'f'],
+  seckeler15: ['Seckeler MD, Hirsch R, Beekman RH 3rd, Goldstein BH. A new predictive equation for oxygen consumption in children and adults with congenital and acquired heart disease. Heart. 2015;101(7):517-24.', '10.1136/heartjnl-2014-306378', 'Seckeler 2015', 'f'],
+  flamm69: ['Flamm MD, Cohn KE, Hancock EW. Measurement of systemic cardiac output at rest and exercise in patients with atrial septal defect. Am J Cardiol. 1969;23(2):258-65.', '10.1016/0002-9149(69)90075-7', 'Flamm 1969', 'f'],
+  antman80: ['Antman EM, Marsh JD, Green LH, Grossman W. Blood oxygen measurements in the assessment of intracardiac left to right shunts: a critical appraisal of methodology. Am J Cardiol. 1980;46(2):265-71.', '10.1016/0002-9149(80)90068-5', 'Antman 1980', 'f'],
+  gorlin51: ['Gorlin R, Gorlin SG. Hydraulic formula for calculation of the area of the stenotic mitral valve, other cardiac valves, and central circulatory shunts. Am Heart J. 1951;41(1):1-29.', '10.1016/0002-8703(51)90002-6', 'Gorlin 1951', 'f'],
+  hakki81: ['Hakki AH, Iskandrian AS, Bemis CE, et al. A simplified valve formula for the calculation of stenotic cardiac valve areas. Circulation. 1981;63(5):1050-5.', '10.1161/01.cir.63.5.1050', 'Hakki 1981', 'f'],
+  yeager87: ['Yeager SB. Balloon selection for double balloon valvotomy. J Am Coll Cardiol. 1987;9(2):467-8.', '10.1016/s0735-1097(87)80409-6', 'Yeager 1987', 'f'],
+  lau94: ['Lau KW, Hung JS. A simple balloon-sizing method in Inoue-balloon percutaneous transvenous mitral commissurotomy. Cathet Cardiovasc Diagn. 1994;33(2):120-9.', '10.1002/ccd.1810330207', 'Lau–Hung 1994', 'f'],
+  wilkins88: ['Wilkins GT, Weyman AE, Abascal VM, et al. Percutaneous balloon dilatation of the mitral valve: an analysis of echocardiographic variables related to outcome and the mechanism of dilatation. Br Heart J. 1988;60(4):299-308.', '10.1136/hrt.60.4.299', 'Wilkins 1988', 'f'],
+  choussat77: ['Choussat A, Fontan F, Besse P, et al. Selection criteria for Fontan\'s procedure. In: Anderson RH, Shinebourne EA, editors. Paediatric cardiology 1977. Edinburgh: Churchill Livingstone; 1978. p. 559-66.', '', 'Choussat 1977', 'f'],
+  abbas03: ['Abbas AE, Fortuin FD, Schiller NB, et al. A simple method for noninvasive estimation of pulmonary vascular resistance. J Am Coll Cardiol. 2003;41(6):1021-7.', '10.1016/s0735-1097(02)02973-x', 'Abbas 2003', 'f'],
+  chemla04: ['Chemla D, Castelain V, Humbert M, et al. New formula for predicting mean pulmonary artery pressure using systolic pulmonary artery pressure. Chest. 2004;126(4):1313-7.', '10.1378/chest.126.4.1313', 'Chemla 2004', 'f'],
+  mahan83: ['Mahan G, Dabestani A, Gardin J, et al. Estimation of pulmonary artery pressure by pulsed Doppler echocardiography ' + L('[özet]', '[abstract]') + '. Circulation. 1983;68(Suppl III):III-367.', '', 'Mahan 1983', 'f'],
+  nagueh97: ['Nagueh SF, Middleton KJ, Kopelen HA, et al. Doppler tissue imaging: a noninvasive technique for evaluation of left ventricular relaxation and estimation of filling pressures. J Am Coll Cardiol. 1997;30(6):1527-33.', '10.1016/s0735-1097(97)00344-6', 'Nagueh 1997', 'f'],
+  tei95: ['Tei C, Ling LH, Hodge DO, et al. New index of combined systolic and diastolic myocardial performance: a simple and reproducible measure of cardiac function. J Cardiol. 1995;26(6):357-66.', '', 'Tei 1995', 'f'],
+  devereux86: ['Devereux RB, Alonso DR, Lutas EM, et al. Echocardiographic assessment of left ventricular hypertrophy: comparison to necropsy findings. Am J Cardiol. 1986;57(6):450-8.', '10.1016/0002-9149(86)90771-x', 'Devereux 1986', 'f'],
+  schwartz09: ['Schwartz GJ, Muñoz A, Schneider MF, et al. New equations to estimate GFR in children with CKD. J Am Soc Nephrol. 2009;20(3):629-37.', '10.1681/ASN.2008030287', 'Schwartz 2009', 'f'],
+  inker21: ['Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C-based equations to estimate GFR without race. N Engl J Med. 2021;385(19):1737-49.', '10.1056/NEJMoa2102953', 'CKD-EPI 2021', 'f'],
+  cigarroa89: ['Cigarroa RG, Lange RA, Williams RH, Hillis LD. Dosing of contrast material to prevent contrast nephropathy in patients with renal disease. Am J Med. 1989;86(6 Pt 1):649-52.', '10.1016/0002-9343(89)90437-3', 'Cigarroa 1989', 'f'],
+  laskey07: ['Laskey WK, Jenkins C, Selzer F, et al. Volume-to-creatinine clearance ratio: a pharmacokinetically based risk factor for prediction of early creatinine increase after percutaneous coronary intervention. J Am Coll Cardiol. 2007;50(7):584-90.', '10.1016/j.jacc.2007.03.058', 'Laskey 2007', 'f']
+};
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function refChip(k) {
+  const r = REFS[k];
+  if (!r) return '';
+  return r[1] ? `<a class="rc" href="https://doi.org/${r[1]}" target="_blank" rel="noopener" title="${attr(r[0])}">${r[2]}</a>` : `<a class="rc" href="${SITE.base}${SITE.pages.kaynak || ''}#ref-${k}" title="${attr(r[0])}">${r[2]}</a>`;
+}
+function refsView() {
+  const sec = [['k', L('Kılavuzlar ve bilimsel bildirgeler', 'Guidelines and scientific statements')], ['e', L('Ekokardiyografi önerileri', 'Echocardiography recommendations')], ['n', L('Normatif veri, z-skorları ve tanı ölçütleri', 'Normative data, z-scores and diagnostic criteria')], ['f', L('Denklemler ve yöntem makaleleri', 'Equations and method papers')]];
+  const lim = EN ? [
+    'PHN z-scores apply to 0–18 years and the Devereux aortic root z-score to ≥15 years. For the adult ascending aorta, absolute diameters and indices are used instead of an age-specific z-score.',
+    'ESC 2024 gives gene-specific Loeys–Dietz thresholds in a figure; this version codes only the general ESC threshold (>45 mm) and the principle of gene-based adjustment. Gene-specific numeric thresholds are taken from ACC/AHA 2022 Table 11.',
+    'The Turner-specific z-score (ESC 2024 z >3.5 and >4 thresholds) is not calculated; enter it manually.',
+    'Device disc sizes differ by manufacturer; confirm with the instructions-for-use table before selection.',
+    'This tool is for clinical decision support and education; diagnosis and treatment decisions rest with the treating physician.'
+  ] : [
+    'PHN z-skorları 0–18 yaş, Devereux aort kökü z-skoru ≥15 yaş için geçerlidir. Erişkin asendan aorta için yaşa özgü z-skoru yerine mutlak çap ve indeksler kullanıldı.',
+    'ESC 2024\'ün Loeys–Dietz için gen-spesifik eşikleri bir şekilde verilir; bu sürümde ESC tarafında yalnız genel eşik (>45 mm) ve "gene göre ayarlanabilir" ilkesi kodlandı. Gen-spesifik sayısal eşikler ACC/AHA 2022 Tablo 11\'den alındı.',
+    'Turner\'e özgü z-skoru (ESC 2024 z >3,5 ve >4 eşikleri) hesaplanmaz; elle girilir.',
+    'Cihaz disk boyutları üreticiye göre değişir; seçim öncesi kullanım kılavuzu (IFU) tablosu ile doğrulanmalıdır.',
+    'Bu araç klinik karar destek ve eğitim amaçlıdır; tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir.'
+  ];
+  return `<header class="mh"><h1>${L('Kaynaklar', 'References')}</h1><p>${L('Tüm DOI\'ler PubMed üzerinden doğrulandı. Kılavuz eşikleri yayımlanmış öneri tablolarından aktarılmıştır; sınıf belirtilmeyen ("öneri") maddeler için kılavuzun tam metnine bakın.', 'All DOIs were verified through PubMed. Guideline thresholds are transcribed from the published recommendation tables; for items without a class ("statement"), see the full guideline text.')}</p></header>
+  <div class="refl">${sec.map(([k, t]) => `<section><h3>${t}</h3><ol>${Object.keys(REFS).filter(x => REFS[x][3] === k).map(x => `<li id="ref-${x}">${REFS[x][0]}${REFS[x][1] ? ` doi: <a href="https://doi.org/${REFS[x][1]}" target="_blank" rel="noopener">${REFS[x][1]}</a>` : ''}</li>`).join('')}</ol></section>`).join('')}
+  <section class="lim"><h3>${L('Kapsam ve sınırlar', 'Scope and limitations')}</h3><ul>${lim.map(x => `<li>${x}</li>`).join('')}</ul></section></div>`;
+}

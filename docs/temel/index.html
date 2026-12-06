@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Temel hesaplar · EkoKat Karadağ</title>
+<meta name="description" content="VYA, kesit alanı, Bernoulli, O2 içeriği, eGFR ve birim dönüşümleri.">
+<link rel="canonical" href="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/temel/">
+<link rel="alternate" hreflang="tr" href="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/temel/">
+<link rel="alternate" hreflang="en" href="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/en/basics/">
+<link rel="alternate" hreflang="x-default" href="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/temel/">
+<meta name="theme-color" content="#173f8a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1c3c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="EkoKat">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EkoKat Karadağ">
+<meta property="og:title" content="Temel hesaplar · EkoKat Karadağ">
+<meta property="og:description" content="VYA, kesit alanı, Bernoulli, O2 içeriği, eGFR ve birim dönüşümleri.">
+<meta property="og:url" content="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/temel/">
+<meta property="og:image" content="https://drhuseyinkaradag-arch.github.io/ekokat-karadag/assets/og-tr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/app.css?v=f189451d97">
+<script src="../assets/app.js?v=f189451d97" defer></script>
+</head>
+<body class="pg-mod" data-base="../" data-group="temel" data-page="temel">
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="top">
+  <a class="brand" href="../"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#ffffff" fill-opacity=".14"/><path d="M5 27h7l3-9 4 17 4-24 4 16h12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="27" r="3.4" fill="#ff6070"/></svg><span><span class="bn">EkoKat <span>Karadağ</span></span><span class="bs">Konjenital ağırlıklı eko ve kateter hesaplayıcıları</span></span></a>
+  <label class="srch"><span class="sr">Hesaplayıcı ara</span><input id="q" type="search" placeholder="Ara: Qp/Qs, Gorlin, PISA, Nakata, Marfan…" autocomplete="off" enterkeyhint="search"></label>
+  <nav class="tnav" aria-label="Site"><a href="../hakkinda/">Hakkında</a><a class="lng" href="../en/basics/" hreflang="en" lang="en" title="Switch to English" data-alt>EN</a></nav>
+</header>
+<details class="pt" id="ptBox" open>
+  <summary><span class="pth">Hasta</span><span id="chip" class="chip"><b>VYA 1,79 m²</b> <span>Haycock</span><i></i><b>BMI 19,3</b><i></i><b>17,0 yaş</b> <span>pediatrik</span></span><span class="ptx">Örnek hasta yüklü; değerleri değiştirin</span></summary>
+  <form id="pt" class="ptf" autocomplete="off" onsubmit="return false"><label class="fld"><span class="fl">Yaş</span><span class="fw"><input id="pt-age" name="age" inputmode="decimal" autocomplete="off" value="17"><i>yıl</i></span></label><label class="fld"><span class="fl">+ ay</span><span class="fw"><input id="pt-ageM" name="ageM" inputmode="decimal" autocomplete="off" value="0"><i>ay</i></span></label><label class="fld"><span class="fl">Cinsiyet</span><select id="pt-sex" name="sex"><option value="M" selected>Erkek</option><option value="F">Kadın / kız</option></select></label><label class="fld"><span class="fl">Boy</span><span class="fw"><input id="pt-h" name="h" inputmode="decimal" autocomplete="off" value="182"><i>cm</i></span></label><label class="fld"><span class="fl">Kilo</span><span class="fw"><input id="pt-w" name="w" inputmode="decimal" autocomplete="off" value="64"><i>kg</i></span></label><label class="fld"><span class="fl">VYA formülü</span><select id="pt-method" name="method"><option value="haycock" selected>Haycock</option><option value="mosteller">Mosteller</option><option value="dubois">DuBois</option></select></label><label class="fld"><span class="fl">Nabız</span><span class="fw"><input id="pt-hr" name="hr" inputmode="decimal" autocomplete="off" value="72"><i>/dk</i></span></label><label class="fld"><span class="fl">Sistolik KB</span><span class="fw"><input id="pt-sbp" name="sbp" inputmode="decimal" autocomplete="off" value="118"><i>mmHg</i></span></label><label class="fld"><span class="fl">Diyastolik KB</span><span class="fw"><input id="pt-dbp" name="dbp" inputmode="decimal" autocomplete="off" value="68"><i>mmHg</i></span></label><label class="fld"><span class="fl">Hb</span><span class="fw"><input id="pt-hb" name="hb" inputmode="decimal" autocomplete="off" value="13,5"><i>g/dL</i></span></label><label class="fld"><span class="fl">Kreatinin</span><span class="fw"><input id="pt-cr" name="cr" inputmode="decimal" autocomplete="off" value="0,8"><i>mg/dL</i></span></label></form>
+  <div class="pta"><button type="button" class="btn gh" id="ptReset">Örnek hastayı yükle</button><button type="button" class="btn gh" id="ptClear">Temizle</button><p class="ptn">Tüm kartlar bu değerleri kullanır. Değerler yalnızca bu sekmede, sayfalar arasında korunur; sekme kapanınca silinir ve hiçbir sunucuya gönderilmez. Açılışta örnek değerler (17 yaş, Marfan, ASD oksimetrisi) yüklüdür.</p></div>
+</details>
+<div class="shell">
+  <nav id="nav" class="nav" aria-label="Modüller"><a href="../aort/" data-g="aort"><span>Aort ve cerrahi eşik</span><b>3</b></a><a href="../kateter/" data-g="kateter"><span>Kateter hemodinamisi</span><b>8</b></a><a href="../girisim/" data-g="girisim"><span>Girişim planlama</span><b>11</b></a><a href="../konjenital/" data-g="konjenital"><span>Konjenital karar destek</span><b>7</b></a><a href="../z-skor/" data-g="zskor"><span>Pediatrik z-skorları</span><b>3</b></a><a href="../darlik/" data-g="darlik"><span>Kapak darlıkları</span><b>7</b></a><a href="../yetersizlik/" data-g="yetersizlik"><span>Kapak yetersizlikleri</span><b>4</b></a><a href="../fonksiyon/" data-g="fonksiyon"><span>Ventrikül fonksiyonu</span><b>8</b></a><a href="../basinc/" data-g="basinc"><span>Basınç tahmini</span><b>12</b></a><a href="../hacim/" data-g="hacim"><span>Hacim ve akım</span><b>3</b></a><a href="../temel/" data-g="temel" aria-current="page"><span>Temel hesaplar</span><b>6</b></a><a href="../kaynaklar/" data-g="kaynak"><span>Kaynaklar</span><b>47</b></a></nav>
+  <main id="main" tabindex="-1">
+    <noscript><p class="warn">Hesaplamaların güncellenmesi için JavaScript gerekir. Aşağıdaki sonuçlar örnek hasta içindir.</p></noscript>
+    <div id="view"><header class="mh"><h1>Temel hesaplar</h1><p>VYA, kesit alanı, Bernoulli, O2 içeriği, eGFR ve birim dönüşümleri.</p></header><div class="grid"><article class="card" id="bsa" data-id="bsa">
+  <header class="ch"><h3>Vücut yüzey alanı ve BMI</h3><p>Haycock (PHN ve Boston z-skorlarında), Mosteller ve DuBois.</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld lk" id="w-bsa-h"><span class="fl">Boy <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="bsa-h" name="h" inputmode="decimal" autocomplete="off" value="182"><i>cm</i></span></label><label class="fld lk" id="w-bsa-w"><span class="fl">Kilo <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="bsa-w" name="w" inputmode="decimal" autocomplete="off" value="64"><i>kg</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">VYA (Haycock)</span><span class="bv">1,787<small> m²</small></span></div><dl class="rows"><div class="rw"><dt>VYA (Mosteller)</dt><dd><b>1,799</b> <small>m²</small></dd></div><div class="rw"><dt>VYA (DuBois)</dt><dd><b>1,830</b> <small>m²</small></dd></div><div class="rw"><dt>BMI</dt><dd><b>19,3</b> <small>kg/m²</small></dd></div></dl><ul class="nt"><li>Çocukta BMI yaşa ve cinsiyete göre persentil ile yorumlanır.</li></ul></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"><a class="rc" href="https://doi.org/10.1016/s0022-3476(78)80601-5" target="_blank" rel="noopener" title="Haycock GB, Schwartz GJ, Wisotsky DH. Geometric method for measuring body surface area: a height-weight formula validated in infants, children, and adults. J Pediatr. 1978;93(1):62-6.">Haycock 1978</a><a class="rc" href="https://doi.org/10.1056/NEJM198710223171717" target="_blank" rel="noopener" title="Mosteller RD. Simplified calculation of body-surface area. N Engl J Med. 1987;317(17):1098.">Mosteller 1987</a><a class="rc" href="../kaynaklar/#ref-dubois16" title="Du Bois D, Du Bois EF. A formula to estimate the approximate surface area if height and weight be known. Arch Intern Med. 1916;17(6):863-71.">DuBois 1916</a></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article><article class="card" id="csa" data-id="csa">
+  <header class="ch"><h3>Kesit alanı</h3><p>CSA = π·(çap/2)².</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld" id="w-csa-d"><span class="fl">Çap</span><span class="fw"><input id="csa-d" name="d" inputmode="decimal" autocomplete="off" value="20"><i>mm</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">Kesit alanı</span><span class="bv">3,14<small> cm²</small></span></div><dl class="rows"><div class="rw"><dt>Kesit alanı</dt><dd><b>314</b> <small>mm²</small></dd></div></dl></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article><article class="card" id="bern" data-id="bern">
+  <header class="ch"><h3>Bernoulli denklemi</h3><p>Basitleştirilmiş ΔP = 4V²; proksimal hız >1,5 m/s ise değiştirilmiş ΔP = 4(V₂² − V₁²).</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld" id="w-bern-v2"><span class="fl">Distal (pik) hız V₂</span><span class="fw"><input id="bern-v2" name="v2" inputmode="decimal" autocomplete="off" value="3,5"><i>m/s</i></span></label><label class="fld" id="w-bern-v1"><span class="fl">Proksimal hız V₁</span><span class="fw"><input id="bern-v1" name="v1" inputmode="decimal" autocomplete="off" value="1,6"><i>m/s</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">ΔP (4V²)</span><span class="bv">49<small> mmHg</small></span></div><dl class="rows"><div class="rw"><dt>ΔP (4[V₂² − V₁²])</dt><dd><b>39</b> <small>mmHg</small> <span class="tag mid">V₁ >1,5: bunu kullanın</span></dd></div></dl></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"><a class="rc" href="https://doi.org/10.1016/j.echo.2008.11.029" target="_blank" rel="noopener" title="Baumgartner H, Hung J, Bermejo J, et al. Echocardiographic assessment of valve stenosis: EAE/ASE recommendations for clinical practice. J Am Soc Echocardiogr. 2009;22(1):1-23.">EAE/ASE 2009</a></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article><article class="card" id="o2" data-id="o2">
+  <header class="ch"><h3>Oksijen içeriği</h3><p>O2 içeriği = 1,36 × Hb × Sat + 0,0031 × PO2 (mL/dL).</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld lk" id="w-o2-hb"><span class="fl">Hb <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="o2-hb" name="hb" inputmode="decimal" autocomplete="off" value="13,5"><i>g/dL</i></span></label><label class="fld" id="w-o2-sat"><span class="fl">Satürasyon</span><span class="fw"><input id="o2-sat" name="sat" inputmode="decimal" autocomplete="off" value="97"><i>%</i></span></label><label class="fld" id="w-o2-po2"><span class="fl">PO2</span><span class="fw"><input id="o2-po2" name="po2" inputmode="decimal" autocomplete="off" value="95"><i>mmHg</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">O2 içeriği</span><span class="bv">18,10<small> mL/dL</small></span></div><dl class="rows"><div class="rw"><dt>Bağlı (Hb)</dt><dd><b>17,81</b> <small>mL/dL</small></dd></div><div class="rw"><dt>Çözünmüş</dt><dd><b>0,29</b> <small>mL/dL</small></dd></div></dl></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"><a class="rc" href="https://doi.org/10.1093/cvr/4.1.23" target="_blank" rel="noopener" title="LaFarge CG, Miettinen OS. The estimation of oxygen consumption. Cardiovasc Res. 1970;4(1):23-30.">LaFarge 1970</a></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article><article class="card" id="egfr" data-id="egfr">
+  <header class="ch"><h3>eGFR</h3><p>Yatak başı Schwartz (çocuk): 0,413 × boy / kreatinin. CKD-EPI 2021 (erişkin, ırktan bağımsız).</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld lk" id="w-egfr-cr"><span class="fl">Kreatinin <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="egfr-cr" name="cr" inputmode="decimal" autocomplete="off" value="0,8"><i>mg/dL</i></span></label><label class="fld lk" id="w-egfr-h"><span class="fl">Boy <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="egfr-h" name="h" inputmode="decimal" autocomplete="off" value="182"><i>cm</i></span></label><label class="fld lk" id="w-egfr-age"><span class="fl">Yaş <em title="Hasta panelinden gelir">hasta</em></span><span class="fw"><input id="egfr-age" name="age" inputmode="decimal" autocomplete="off" value="17"><i>yıl</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">Schwartz (çocuk)</span><span class="bv">94<small> mL/dk/1,73 m²</small></span></div><dl class="rows"><div class="rw"><dt>CKD-EPI 2021 (≥18 yaş)</dt><dd><b>132</b> <small>mL/dk/1,73 m²</small></dd></div></dl></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"><a class="rc" href="https://doi.org/10.1681/ASN.2008030287" target="_blank" rel="noopener" title="Schwartz GJ, Muñoz A, Schneider MF, et al. New equations to estimate GFR in children with CKD. J Am Soc Nephrol. 2009;20(3):629-37.">Schwartz 2009</a><a class="rc" href="https://doi.org/10.1056/NEJMoa2102953" target="_blank" rel="noopener" title="Inker LA, Eneanya ND, Coresh J, et al. New creatinine- and cystatin C-based equations to estimate GFR without race. N Engl J Med. 2021;385(19):1737-49.">CKD-EPI 2021</a></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article><article class="card" id="wu" data-id="wu">
+  <header class="ch"><h3>Direnç ve basınç birimleri</h3><p>1 Wood ünitesi = 80 dyn·s·cm⁻⁵; 1 kPa = 7,50 mmHg.</p></header>
+  
+  <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false"><label class="fld" id="w-wu-wu"><span class="fl">Direnç</span><span class="fw"><input id="wu-wu" name="wu" inputmode="decimal" autocomplete="off" value="3"><i>WU</i></span></label><label class="fld" id="w-wu-dyn"><span class="fl">Direnç</span><span class="fw"><input id="wu-dyn" name="dyn" inputmode="decimal" autocomplete="off" value=""><i>dyn·s·cm⁻⁵</i></span></label><label class="fld" id="w-wu-mm"><span class="fl">Basınç</span><span class="fw"><input id="wu-mm" name="mm" inputmode="decimal" autocomplete="off" value="25"><i>mmHg</i></span></label><label class="fld" id="w-wu-kpa"><span class="fl">Basınç</span><span class="fw"><input id="wu-kpa" name="kpa" inputmode="decimal" autocomplete="off" value=""><i>kPa</i></span></label></form><div class="ro" aria-live="polite"><div class="big "><span class="bl">WU → dyn·s·cm⁻⁵</span><span class="bv">240</span></div><dl class="rows"><div class="rw"><dt>dyn·s·cm⁻⁵ → WU</dt><dd><b>—</b> <small>WU</small></dd></div><div class="rw"><dt>mmHg → kPa</dt><dd><b>3,33</b> <small>kPa</small></dd></div><div class="rw"><dt>kPa → mmHg</dt><dd><b>—</b> <small>mmHg</small></dd></div></dl></div></div>
+  <div class="rb"></div>
+  <footer class="cf"><p class="refs"></p><div class="acts"><button type="button" class="btn" data-act="copy">Kopyala</button><button type="button" class="btn gh" data-act="reset">Örneğe dön</button></div></footer>
+</article></div></div>
+    <div id="sres" hidden></div>
+  </main>
+</div>
+<footer class="foot"><div class="fw0">
+  <p><b>EkoKat Karadağ</b> · Klinik karar destek ve eğitim amaçlıdır; tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir. Eşikler 2022 ACC/AHA, 2024 ESC, 2020 ESC ACHD, 2025 ACC/AHA ACHD, 2022 ESC/ERS, 7. WSPH 2024 ve ASE/EACVI önerilerine dayanır.</p>
+  <p class="fl0"><a href="../">Ana sayfa</a><a href="../kaynaklar/">Kaynaklar</a><a href="../hakkinda/">Hakkında</a><a href="https://github.com/drhuseyinkaradag-arch/ekokat-karadag/issues" rel="noopener">Hata bildir / öneri</a><button type="button" class="lnk" data-install hidden>Uygulamayı yükle</button></p>
+  <p class="fv">Sürüm 1.0 · 6 Aralık 2026</p>
+</div></footer>
+</body>
+</html>
