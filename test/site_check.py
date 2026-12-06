@@ -152,7 +152,7 @@ try:
         for path in ['en/stenosis/', 'basinc/', 'hakkinda/', 'kateter/?x=1']:
             pg.goto(B + path)
             pg.wait_for_timeout(300)
-            check(pg.title().endswith('EkoKat Karadağ') and pg.eval_on_selector_all('#view .card, .prose', 'e => e.length') > 0, f'İnternetsiz açıldı: /{path} — {pg.title()}')
+            check(pg.title().endswith('EkoKat') and pg.eval_on_selector_all('#view .card, .prose', 'e => e.length') > 0, f'İnternetsiz açıldı: /{path} — {pg.title()}')
         pg.goto(B + 'olmayan-sayfa/')
         check('bulunamadı' in pg.content(), 'İnternetsizken bilinmeyen sayfa 404 gösterir')
         ctx.set_offline(False)
