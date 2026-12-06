@@ -8,7 +8,11 @@ import html
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'tools'))
+import strip as pullback  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -32,15 +36,15 @@ PAGES = {
 }
 CALC_GROUPS = ['aort', 'kateter', 'girisim', 'konjenital', 'zskor', 'darlik', 'yetersizlik', 'fonksiyon', 'basinc', 'hacim', 'temel']
 
-LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#ffffff" fill-opacity=".14"/>'
-        '<path d="M5 27h7l3-9 4 17 4-24 4 16h12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<circle cx="33" cy="27" r="3.4" fill="#ff6070"/></svg>')
+LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#17211f"/>'
+        '<path d="M5 27h7l3-9 4 17 4-24 4 16h12" fill="none" stroke="#3fd69b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="33" cy="27" r="3.4" fill="#ff5a64"/></svg>')
 
 FONTS = [  # (alt küme, ağırlık)
-    ('latin', 400), ('latin', 600), ('latin', 700),
-    ('latin-ext', 400), ('latin-ext', 600), ('latin-ext', 700),
-    ('greek', 400), ('greek', 700),
+    ('latin', 400), ('latin', 700), ('latin', 800),
+    ('latin-ext', 400), ('latin-ext', 700), ('latin-ext', 800),
 ]
+FONT_FILE = 'atkinson-hyperlegible-next-{sub}-{w}-normal.woff2'
 RANGES = {
     'latin': 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
     'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
@@ -64,13 +68,14 @@ T = {
         'home_title': 'EkoKat Karadağ · Konjenital eko ve kateter hesaplayıcıları',
         'home_desc': 'Konjenital kalp hastalığına odaklı {n} ekokardiyografi ve kalp kateterizasyonu hesaplayıcısı: hastaya özel aort cerrahi eşiği, Fick hemodinamisi, PHN z-skorları, girişim planlama ve kılavuz sınıflamaları.',
         'eyebrow': 'Pediatrik ve konjenital kardiyoloji',
-        'h1': 'Eko ve kateter hesapları, hastanıza göre',
+        'h1': 'Eko odası ve kateter laboratuvarı için hesaplar',
         'lead': '{n} hesaplayıcı tek yerde: hastaya özel aort cerrahi eşiği, oksimetri şemalı Fick hemodinamisi, PHN z-skorları, girişim planlama ve kılavuz sınıflamaları. Hasta bilgisini bir kez girin; tüm kartlar onu kullansın.',
         'cta1': 'Aort cerrahi eşiği', 'cta2': 'Kateter hemodinamisi',
         'facts': ['Kayıt ve çerez yok', 'İnternetsiz çalışır', '{r} kaynak, DOI bağlantılı', 'Türkçe ve İngilizce'],
-        'demo_t': 'Hemodinami paneli', 'demo_s': 'örnek hasta',
-        'demo_c': 'ASD\'li örnek hastada oksimetri şeması, Qp/Qs ve dirençler; değerleri kendi hastanızla değiştirin.',
-        'open': 'Paneli aç', 'open_calc': 'Hesaplayıcıyı aç',
+        'demo_t': 'Oksimetri şeması ve Fick hesabı', 'demo_s': 'örnek hasta',
+        'strip_read': [('PA', '42/12 <small>ort 22</small>'), ('RA', '5 <small>mmHg</small>'), ('Qp/Qs', '2,12'), ('PVR', '1,31 <small>WU</small>')],
+        'demo_c': 'Satürasyonları girin; şema renklenir, basamak artışı işaretlenir, Qp/Qs ve dirençler hesaplanır. Örnekte ASD\'li bir hasta var.',
+        'open': 'Hemodinami panelini aç', 'open_calc': 'Aort hesaplayıcısını aç',
         'mod_h': 'Modüller', 'mod_p': 'Her modül ayrı bir sayfadır; kartlar hasta panelindeki yaş, boy, kilo, kan basıncı, Hb ve kreatinini ortak kullanır.',
         'feat_h': 'Öne çıkan araçlar', 'feat_p': 'Konjenital pratikte en sık başvurulan hesaplar; bağlantı doğrudan ilgili karta götürür.',
         'show_h': 'Hastaya özel aort cerrahi eşiği',
@@ -104,13 +109,14 @@ T = {
         'home_title': 'EkoKat Karadağ · Congenital echo and cath calculators',
         'home_desc': '{n} congenital-focused echocardiography and cardiac catheterization calculators: patient-specific aortic surgical thresholds, Fick haemodynamics, PHN z-scores, intervention planning and guideline classifications.',
         'eyebrow': 'Paediatric and congenital cardiology',
-        'h1': 'Echo and cath calculations, fitted to your patient',
+        'h1': 'Calculations for the echo room and the cath lab',
         'lead': '{n} calculators in one place: patient-specific aortic surgical thresholds, Fick haemodynamics with an oximetry diagram, PHN z-scores, intervention planning and guideline classifications. Enter the patient once; every card uses it.',
         'cta1': 'Aortic surgical threshold', 'cta2': 'Cath haemodynamics',
         'facts': ['No sign-up, no cookies', 'Works offline', '{r} references with DOIs', 'Turkish and English'],
-        'demo_t': 'Haemodynamic panel', 'demo_s': 'example patient',
-        'demo_c': 'Oximetry diagram, Qp/Qs and resistances for the example ASD patient; replace the values with your own patient’s.',
-        'open': 'Open the panel', 'open_calc': 'Open the calculator',
+        'demo_t': 'Oximetry diagram and Fick calculation', 'demo_s': 'example patient',
+        'strip_read': [('PA', '42/12 <small>mean 22</small>'), ('RA', '5 <small>mmHg</small>'), ('Qp/Qs', '2.12'), ('PVR', '1.31 <small>WU</small>')],
+        'demo_c': 'Enter the saturations; the diagram is coloured, step-ups are flagged and Qp/Qs and resistances are calculated. The example is a patient with an ASD.',
+        'open': 'Open the haemodynamic panel', 'open_calc': 'Open the aorta calculator',
         'mod_h': 'Modules', 'mod_p': 'Each module is its own page; the cards share the age, height, weight, blood pressure, Hb and creatinine from the patient panel.',
         'feat_h': 'Featured tools', 'feat_p': 'The calculations used most often in congenital practice; each link opens the card directly.',
         'show_h': 'Patient-specific aortic surgical threshold',
@@ -158,7 +164,7 @@ ABOUT = {
 <h2>Sürüm geçmişi</h2>
 <p class="ver"><b>1.0</b> · {date} — İlk yayın: {n} hesaplayıcı, {m} modül, Türkçe ve İngilizce arayüz, telefona kurulum ve internetsiz kullanım.</p>
 <h2>Yazı tipi</h2>
-<p>IBM Plex Sans, SIL Open Font License 1.1 ile kullanılmaktadır (<a href="../assets/fonts/OFL.txt">lisans metni</a>).</p>
+<p>Atkinson Hyperlegible Next (Braille Institute), SIL Open Font License 1.1 ile kullanılmaktadır (<a href="../assets/fonts/OFL.txt">lisans metni</a>). Düşük görmede okunurluk için tasarlanmıştır; 1, l ve I ile 0 ve O harf rakam karışıklığını azaltır.</p>
 </article>''',
     'en': '''<article class="prose">
 <h1>About</h1>
@@ -186,7 +192,7 @@ ABOUT = {
 <h2>Version history</h2>
 <p class="ver"><b>1.0</b> · {date} — First release: {n} calculators, {m} modules, Turkish and English interface, installable and usable offline.</p>
 <h2>Typeface</h2>
-<p>IBM Plex Sans is used under the SIL Open Font License 1.1 (<a href="../../assets/fonts/OFL.txt">licence text</a>).</p>
+<p>Atkinson Hyperlegible Next (Braille Institute) is used under the SIL Open Font License 1.1 (<a href="../../assets/fonts/OFL.txt">licence text</a>). It was designed for legibility in low vision and keeps 1, l and I, and 0 and O, clearly apart.</p>
 </article>''',
 }
 
@@ -222,8 +228,8 @@ def head(lang, key, path, title, desc, base, ver, extra=''):
 <link rel="alternate" hreflang="tr" href="{SITE_URL}{trp}">
 <link rel="alternate" hreflang="en" href="{SITE_URL}{enp}">
 <link rel="alternate" hreflang="x-default" href="{SITE_URL}{trp}">
-<meta name="theme-color" content="#173f8a" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1c3c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1110" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="{base}{manifest}">
 <link rel="icon" href="{base}assets/icons/favicon.svg" type="image/svg+xml">
@@ -241,7 +247,7 @@ def head(lang, key, path, title, desc, base, ver, extra=''):
 <meta property="og:locale" content="{'tr_TR' if lang == 'tr' else 'en_US'}">
 <meta property="og:locale:alternate" content="{'en_US' if lang == 'tr' else 'tr_TR'}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="{base}assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}assets/app.css?v={ver}">
 <script src="{base}assets/app.js?v={ver}" defer></script>{extra}
 </head>'''
@@ -304,20 +310,20 @@ def home_main(lang, R):
     ah = R['aortaHead']
     nxt = f'<p>{R["aortaNext"][0]}: {R["aortaNext"][1]}</p>' if R['aortaNext'] else ''
     aort, kat = hb + P['aort'], hb + P['kateter']
+    rd = t['strip_read']
+    read = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in rd)
     return f'''<main id="main" class="home" tabindex="-1">
   <section class="hero">
     <div>
-      <p class="eyb">{t["eyebrow"]}</p>
       <h1>{t["h1"]}</h1>
       <p class="lead">{t["lead"].format(n=n)}</p>
       <div class="cta"><a class="btn" href="{aort}#aorta">{t["cta1"]}</a><a class="btn gh" href="{kat}#hemo">{t["cta2"]}</a></div>
       <label class="srch hsrch"><span class="sr">{t["search"]}</span><input id="q" type="search" placeholder="{esc(t["search_ph"])}" autocomplete="off" enterkeyhint="search"></label>
       <ul class="facts">{facts}</ul>
     </div>
-    <figure class="demo">
-      <p class="dt">{t["demo_t"]} <span>{t["demo_s"]}</span></p>
-      {R["oxi"]}
-      <figcaption>{t["demo_c"]} <a href="{kat}#hemo">{t["open"]} →</a></figcaption>
+    <figure class="strip">
+      {pullback.svg(lang)}
+      <figcaption><dl>{read}</dl></figcaption>
     </figure>
   </section>
   <div id="sres" hidden></div>
@@ -326,8 +332,10 @@ def home_main(lang, R):
     <section class="sec" id="featured"><h2>{t["feat_h"]}</h2><p>{t["feat_p"]}</p>
       <div class="show"><div><h3>{t["show_h"]}</h3><p>{t["show_p"]}</p>
         <p class="sr0">{ah["l"]}: <b>{ah["v"]}</b> {ah["u"]}</p><span class="tag {ah["f"]}">{ah["g"]}</span>{nxt}
-        <a class="go" href="{aort}#aorta">{t["open_calc"]} →</a></div>
+        <a class="go" href="{aort}#aorta">{t["open_calc"]}</a></div>
         <div class="rul">{R["ruler"]}</div></div>
+      <div class="show sh2"><div><h3>{t["demo_t"]}</h3><p>{t["demo_c"]}</p><a class="go" href="{kat}#hemo">{t["open"]}</a></div>
+        <div class="demo">{R["oxi"]}</div></div>
       {R["featured"]}</section>
     <section class="sec"><h2>{t["how_h"]}</h2><ol class="steps">{steps}</ol></section>
     <section class="sec" id="install"><h2>{t["inst_h"]}</h2><p>{t["inst_p"]}</p><div class="inst">{inst}</div>
@@ -358,8 +366,8 @@ def write(path, text):
 def font_css():
     out = []
     for sub, w in FONTS:
-        out.append(f'@font-face{{font-family:"IBM Plex Sans";font-style:normal;font-weight:{w};font-display:swap;'
-                   f'src:url(fonts/ibm-plex-sans-{sub}-{w}-normal.woff2) format("woff2");unicode-range:{RANGES[sub]}}}')
+        out.append(f'@font-face{{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:{w};font-display:swap;'
+                   f'src:url(fonts/{FONT_FILE.format(sub=sub, w=w)}) format("woff2");unicode-range:{RANGES[sub]}}}')
     return '\n'.join(out) + '\n'
 
 
@@ -457,7 +465,7 @@ def main():
             'id': P['home'] or './', 'name': 'EkoKat Karadağ', 'short_name': 'EkoKat',
             'description': T[lang]['tagline'], 'lang': lang, 'dir': 'ltr',
             'start_url': P['home'] or './', 'scope': './', 'display': 'standalone',
-            'background_color': '#ffffff', 'theme_color': '#173f8a', 'categories': ['medical', 'health', 'education'],
+            'background_color': '#ffffff', 'theme_color': '#ffffff', 'categories': ['medical', 'health', 'education'],
             'icons': [
                 {'src': 'assets/icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
                 {'src': 'assets/icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},

@@ -1,6 +1,6 @@
 /* EkoKat Karadağ — servis çalışanı: siteyi önbelleğe alır, internetsiz açılmasını sağlar.
    Sürüm her derlemede içerikten üretilir; yeni sürüm kurulunca eski önbellek silinir. */
-const CACHE = 'ekokat-20014e724734';
+const CACHE = 'ekokat-86ccd37edbfd';
 const PRECACHE = [
  "./",
  "aort/",
@@ -35,14 +35,12 @@ const PRECACHE = [
  "manifest-en.webmanifest",
  "assets/app.css",
  "assets/app.js",
- "assets/fonts/ibm-plex-sans-greek-400-normal.woff2",
- "assets/fonts/ibm-plex-sans-greek-700-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-400-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-600-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-700-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-ext-600-normal.woff2",
- "assets/fonts/ibm-plex-sans-latin-ext-700-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+ "assets/fonts/atkinson-hyperlegible-next-latin-ext-800-normal.woff2",
  "assets/icons/favicon.svg",
  "assets/icons/favicon-32.png",
  "assets/icons/apple-touch-icon.png",

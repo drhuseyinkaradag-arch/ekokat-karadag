@@ -183,7 +183,7 @@ def({
 /* ---------- Kateter ---------- */
 const satColor = s => {
   if (!isN(s)) return '';
-  const t = Math.pow(Math.min(Math.max((s - 60) / 40, 0), 1), 1.6), a = [31, 79, 168], b = [200, 16, 46];
+  const t = Math.pow(Math.min(Math.max((s - 60) / 40, 0), 1), 1.6), a = [59, 71, 168], b = [200, 16, 46];
   return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',') + ')';
 };
 const oxBox = (lbl, sat, pr, su) => `<div class="ox${isN(sat) ? '' : ' em'}${su ? ' su' : ''}"${isN(sat) ? ` style="--c:${satColor(sat)}"` : ''}><b>${lbl}</b><span class="sv">${isN(sat) ? fmt(sat, 0) + '%' : '—'}</span>${pr ? `<small>${pr}</small>` : ''}${su ? `<em>+${fmt(su, 0)}</em>` : ''}</div>`;

@@ -69,7 +69,7 @@ function refsView() {
     'Cihaz disk boyutları üreticiye göre değişir; seçim öncesi kullanım kılavuzu (IFU) tablosu ile doğrulanmalıdır.',
     'Bu araç klinik karar destek ve eğitim amaçlıdır; tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir.'
   ];
-  return `<header class="mh"><h1>${L('Kaynaklar', 'References')}</h1><p>${L('Tüm DOI\'ler PubMed üzerinden doğrulandı. Kılavuz eşikleri yayımlanmış öneri tablolarından aktarılmıştır; sınıf belirtilmeyen ("öneri") maddeler için kılavuzun tam metnine bakın.', 'All DOIs were verified through PubMed. Guideline thresholds are transcribed from the published recommendation tables; for items without a class ("statement"), see the full guideline text.')}</p></header>
+  return `<header class="mh">${icon('kaynak', 'lg')}<div><h1>${L('Kaynaklar', 'References')}</h1><p>${L('Tüm DOI\'ler PubMed üzerinden doğrulandı. Kılavuz eşikleri yayımlanmış öneri tablolarından aktarılmıştır; sınıf belirtilmeyen ("öneri") maddeler için kılavuzun tam metnine bakın.', 'All DOIs were verified through PubMed. Guideline thresholds are transcribed from the published recommendation tables; for items without a class ("statement"), see the full guideline text.')}</p></div></header>
   <div class="refl">${sec.map(([k, t]) => `<section><h3>${t}</h3><ol>${Object.keys(REFS).filter(x => REFS[x][3] === k).map(x => `<li id="ref-${x}">${REFS[x][0]}${REFS[x][1] ? ` doi: <a href="https://doi.org/${REFS[x][1]}" target="_blank" rel="noopener">${REFS[x][1]}</a>` : ''}</li>`).join('')}</ol></section>`).join('')}
   <section class="lim"><h3>${L('Kapsam ve sınırlar', 'Scope and limitations')}</h3><ul>${lim.map(x => `<li>${x}</li>`).join('')}</ul></section></div>`;
 }

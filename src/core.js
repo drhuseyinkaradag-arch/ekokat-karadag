@@ -83,10 +83,13 @@ function findingsHTML(list, title) {
 }
 
 /* ---------- Kart ---------- */
+/* Kısa seçenekli listeler tek dokunuşla seçilen düğme grubu olarak çizilir */
+const isSeg = f => f.o.length <= 3 && f.o.every(o => strip(o[1]).length <= 26) && !f.wide;
 function fieldHTML(c, f, px, hid) {
   const id = (px || '') + c.id + '-' + f.k, wid = 'w-' + id, h = hid ? ' hidden' : '';
   if (f.t === 'h') return `<p class="fh" id="${wid}"${h}>${f.l}</p>`;
   if (f.t === 'c') return `<label class="chk" id="${wid}"${h}><input type="checkbox" id="${id}" name="${f.k}"${f.v ? ' checked' : ''}><span>${f.l}</span></label>`;
+  if (f.t === 's' && isSeg(f)) return `<fieldset class="fld seg${f.o.length > 2 ? ' s3' : ''}" id="${wid}"${h}><legend class="fl">${f.l}</legend><div class="sg">${f.o.map((o, i) => `<label><input type="radio" name="${f.k}" id="${id}-${i}" value="${o[0]}"${String(o[0]) === String(f.v) ? ' checked' : ''}><span>${o[1]}</span></label>`).join('')}</div></fieldset>`;
   if (f.t === 's') return `<label class="fld${f.wide ? ' fw2' : ''}" id="${wid}"${h}><span class="fl">${f.l}</span><select id="${id}" name="${f.k}">${f.o.map(o => `<option value="${o[0]}"${String(o[0]) === String(f.v) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
   const v = f.p ? pval(f.p) : inVal(f.v);
   return `<label class="fld${f.p ? ' lk' : ''}" id="${wid}"${h}><span class="fl">${f.l}${f.p ? ` <em title="${L('Hasta panelinden gelir', 'Comes from the patient panel')}">${L('hasta', 'patient')}</em>` : ''}</span><span class="fw"><input id="${id}" name="${f.k}" inputmode="decimal" autocomplete="off" value="${v}"${f.ph ? ` placeholder="${f.ph}"` : ''}>${f.u ? `<i>${f.u}</i>` : ''}</span>${f.hn ? `<small class="hn">${f.hn}</small>` : ''}</label>`;
@@ -118,7 +121,7 @@ function readVals(c, el) {
   const v = {};
   c.f.forEach(f => {
     if (f.t === 'h') return;
-    const inp = el.querySelector('[name="' + f.k + '"]');
+    const inp = el.querySelector('[name="' + f.k + '"]:checked') || el.querySelector('[name="' + f.k + '"]');
     if (!inp) return;
     v[f.k] = f.t === 'c' ? inp.checked : f.t === 's' ? inp.value : num(inp.value);
   });
@@ -221,16 +224,33 @@ const ORDER = {
   hacim: ['lvvol', 'co', 'qpqseko'],
   temel: ['bsa', 'csa', 'bern', 'o2', 'egfr', 'wu']
 };
+/* Modül simgeleri (çizim) ve monitör kanal renkleri */
+const ICO = {
+  aort: '<path d="M17 45c-3-5-5-10-2-15 2-3 1-7 3-11 2-6 8-10 14-9 6 1 9 6 8 12v23"/><path d="M25 45c-1-4-2-9 0-13 2-3 0-7 2-11 2-3 4-4 6-3s2 3 2 5v22"/><path d="M23 12l-2-8M29 9.5V3M34 9l2-6"/>',
+  kateter: '<path d="M4 44l5-5"/><path d="M8 40c7-3 11-9 14-16 4-8 8-13 14-13 6 0 8 6 4 10-3 3-8 1-7-3 1-3 5-3 5 0"/><circle cx="16" cy="32.5" r=".9"/><circle cx="19" cy="28" r=".9"/>',
+  girisim: '<path d="M3 24h42"/><path d="M14 24c0-7 4-9 10-9s10 2 10 9-4 9-10 9-10-2-10-9z"/><path d="M18 17.5l3 13M24 15v18M30 17.5l-3 13"/>',
+  konjenital: '<path d="M24 42C14 35 6 28 6 18c0-6 4-10 10-10 4 0 6.5 2 8 5 1.5-3 4-5 8-5 6 0 10 4 10 10 0 10-8 17-18 24z"/><path d="M24 16v7M24 30v6"/><path d="M18 26.5h12M27 24l3 2.5-3 2.5"/>',
+  zskor: '<path d="M4 38h40"/><path d="M5 37c7 0 10-3 13-11 2-7 4-14 6-14s4 7 6 14c3 8 6 11 13 11"/><path d="M34 38V22" stroke-dasharray="2 3"/><circle cx="34" cy="19" r="2.6" fill="currentColor"/>',
+  darlik: '<path d="M3 12h11c6 0 6 8 10 8s4-8 10-8h11"/><path d="M3 36h11c6 0 6-8 10-8s4 8 10 8h11"/><path d="M28 24h14M38 21l4 3-4 3"/>',
+  yetersizlik: '<path d="M30 5v15M30 28v15"/><path d="M30 24c-6-6-12-8-20-8M30 24H8M30 24c-6 6-12 8-20 8"/><path d="M14 13l-4 3 4 3"/>',
+  fonksiyon: '<path d="M14 7c-6 9-6 23 2 33 4 4 12 4 16 0 8-10 8-24 2-33"/><path d="M19 12c-4 6-4 16 1 22 2 2 6 2 8 0 5-6 5-16 1-22" stroke-dasharray="3 3"/><path d="M6 24h5M42 24h-5"/>',
+  basinc: '<path d="M2 34h6l4-20c1-3 3-3 4 0l3 8 2-2 2 4c3 6 6 9 9 10h2l4-20c1-3 3-3 4 0l3 7"/>',
+  hacim: '<path d="M10 14c0-4 28-4 28 0v20c0 4-28 4-28 0z"/><path d="M10 14c0 4 28 4 28 0"/><path d="M17 26h13M26 22l4 4-4 4"/>',
+  temel: '<path d="M6 30L30 6l12 12-24 24z"/><path d="M13 23l4 4M18 18l3 3M23 13l4 4M28 8l3 3"/>',
+  kaynak: '<path d="M8 10c6-2 12-1 16 2 4-3 10-4 16-2v28c-6-2-12-1-16 2-4-3-10-4-16-2z"/><path d="M24 12v28"/>'
+};
+const CH = { aort: 'art', kateter: 'pa', girisim: 'ecg', konjenital: 'vio', zskor: 'spo', darlik: 'cvp', yetersizlik: 'cvp', fonksiyon: 'ecg', basinc: 'pa', hacim: 'spo', temel: 'mut', kaynak: 'mut' };
+const icon = (g, cls) => `<svg class="ico i-${cls || 'md'} ch-${CH[g] || 'mut'}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[g] || ''}</svg>`;
 const pageURL = g => SITE.base + (SITE.pages[g] || '');
 const countIn = g => g === 'kaynak' ? Object.keys(REFS).length : CALCS.filter(c => c.g.includes(g)).length;
 const groupList = g => { const ord = ORDER[g] || [], rank = c => { const i = ord.indexOf(c.id); return i < 0 ? 99 : i; }; return CALCS.filter(c => c.g.includes(g)).sort((a, b) => rank(a) - rank(b)); };
 function navHTML(cur) {
-  return GROUPS.map(g => `<a href="${pageURL(g[0])}" data-g="${g[0]}"${g[0] === cur ? ' aria-current="page"' : ''}><span>${g[1]}</span><b>${countIn(g[0])}</b></a>`).join('');
+  return GROUPS.map(g => `<a href="${pageURL(g[0])}" data-g="${g[0]}" class="ch-${CH[g[0]]}"${g[0] === cur ? ' aria-current="page"' : ''}>${icon(g[0], 'sm')}<span>${g[1]}</span><b>${countIn(g[0])}</b></a>`).join('');
 }
 function groupHTML(g, pre) {
   if (g === 'kaynak') return refsView();
   const grp = GROUPS.find(x => x[0] === g);
-  return `<header class="mh"><h1>${grp[1]}</h1><p>${grp[2]}</p></header><div class="grid">${groupList(g).map(c => cardHTML(c, '', pre)).join('')}</div>`;
+  return `<header class="mh">${icon(g, 'lg')}<div><h1>${grp[1]}</h1><p>${grp[2]}</p></div></header><div class="grid">${groupList(g).map(c => cardHTML(c, '', pre)).join('')}</div>`;
 }
 function renderNav() {
   const nav = $('#nav');

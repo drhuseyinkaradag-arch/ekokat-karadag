@@ -70,7 +70,7 @@ function start() {
     });
     main.addEventListener('change', e => {
       const el = e.target.closest('.card');
-      if (el && BY[el.dataset.id] && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) compute(BY[el.dataset.id], el);
+      if (el && BY[el.dataset.id] && (e.target.type === 'checkbox' || e.target.type === 'radio' || e.target.tagName === 'SELECT')) compute(BY[el.dataset.id], el);
     });
     main.addEventListener('click', e => {
       const b = e.target.closest('[data-act]');
