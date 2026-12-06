@@ -502,6 +502,91 @@
     return { R, m, notes, preg, best, top, next, D };
   };
 
+  /* ---------- Biventriküler onarım adaylığı ---------- */
+  /* Dengesiz AVSD: AVVI (Jegatheeswaran 2010: sol AV kapak alanı / toplam), Cohen 1996 oranı (sol/sağ),
+     LVII (Szwast 2011), indekslenmiş VSD (Lugones 2017), LV/RV hacim indeksi (Nathan 2017). */
+  K.avsd = I => {
+    const R = [], o = {};
+    const add = (src, t, met, x) => R.push(Object.assign({ src, cls: '—', t, met: !!met, applies: true, noval: false }, x || {}));
+    if (isN(I.la) && isN(I.ra) && I.la + I.ra > 0) { o.avvi = I.la / (I.la + I.ra); o.ratio = I.ra > 0 ? I.la / I.ra : null; }
+    else if (isN(I.avvi)) { o.avvi = I.avvi; o.ratio = I.avvi < 1 ? I.avvi / (1 - I.avvi) : null; }
+    if (isN(I.lvii0) && isN(I.lvAnn) && I.lvAnn > 0) o.lvii = I.lvii0 / I.lvAnn;
+    if (isN(I.vsd) && isN(I.avvd) && I.avvd > 0) o.ivsd = I.vsd / I.avvd;
+    const a = o.avvi;
+    if (isN(a)) {
+      o.dom = a <= 0.4 ? 'R' : a >= 0.6 ? 'L' : 'B';
+      o.zone = a < 0.19 ? 'uvr' : a <= 0.39 ? 'gray' : a < 0.6 ? 'bal' : a <= 0.8 ? 'lgray' : 'lsev';
+      add('Jegatheeswaran 2010', L('AVVI 0,4–0,6: dengeli; çoğu biventriküler onarım', 'AVVI 0.4–0.6: balanced; most had biventricular repair'), a > 0.4 && a < 0.6);
+      add('Jegatheeswaran 2010', L('AVVI <0,19: hepsi univentriküler yola alındı', 'AVVI <0.19: all had univentricular palliation'), a < 0.19, { neg: true });
+      add('Jegatheeswaran 2010', L('AVVI 0,19–0,39: karışık strateji, ölüm oranı yüksek bölge', 'AVVI 0.19–0.39: mixed strategies, excess deaths in this range'), a >= 0.19 && a <= 0.39, { neg: true });
+      add('Cohen 1996', L('Sol/sağ AV kapak oranı <0,67 ve geniş VSD: tek ventrikül yolu düşünülmeli', 'Left/right AV valve ratio <0.67 with a large VSD: consider single-ventricle route'), isN(o.ratio) && o.ratio < 0.67 && !!I.bigVSD, { neg: true, applies: isN(o.ratio) });
+    }
+    if (isN(o.lvii)) add('Szwast 2011', L('LVII ≥0,5 (LVII <0,5 olup biventriküler onarımla yaşayan olmadı)', 'LVII ≥0.5 (no survivor of biventricular repair had LVII <0.5)'), o.lvii >= 0.5);
+    if (isN(o.ivsd)) {
+      o.iz = o.ivsd < 0.2 ? 1 : o.ivsd < 0.35 ? 2 : o.ivsd <= 0.5 ? 3 : 4;
+      add('Lugones 2017', L('İndekslenmiş VSD <0,2: biventriküler onarım önerilebilir', 'Indexed VSD <0.2: biventricular repair may be recommended'), o.ivsd < 0.2);
+      add('Lugones 2017', L('İndekslenmiş VSD >0,5: univentriküler palyasyon makul', 'Indexed VSD >0.5: univentricular palliation reasonable'), o.ivsd > 0.5, { neg: true });
+    }
+    const vi = o.dom === 'L' ? I.rvedvi : I.lvedvi;
+    if (isN(vi)) {
+      o.vi = vi;
+      add('Nathan 2017', (o.dom === 'L' ? L('Küçük RV', 'Small RV') : L('Küçük LV', 'Small LV')) + L(' hacmi >30 mL/m²: hafif hipoplazi (primer ya da aşamalı biventriküler)', ' volume >30 mL/m²: mild hypoplasia (primary or staged biventricular)'), vi > 30);
+      add('Nathan 2017', L('15–30 mL/m²: orta hipoplazi (tek ventrikül palyasyonu + ventrikül kazanımı)', '15–30 mL/m²: moderate hypoplasia (single-ventricle palliation + recruitment)'), vi >= 15 && vi <= 30, { neg: true });
+    }
+    let pos = 0, neg = 0;
+    R.forEach(r => { if (r.met) { if (r.neg) neg++; else pos++; } });
+    o.pos = pos; o.neg = neg;
+    o.verdict = !R.length ? null : (o.zone === 'uvr' || (neg >= 2 && pos === 0)) ? 'uvr' : (neg === 0 && pos >= 1 && (o.zone === 'bal' || !isN(a))) ? 'bvr' : 'gray';
+    o.R = R;
+    return o;
+  };
+  /* Borderline LV (yenidoğan kritik AS): Rhodes 1991 ve Colan 2006 diskriminant denklemleri */
+  K.rhodes = (bsa, rootCm, lar, mvaCm2) => 14.0 * bsa + 0.943 * (rootCm / bsa) + 4.78 * lar + 0.157 * (mvaCm2 / bsa) - 12.03;
+  K.colan06 = (bsa, annZ, lar, efe23) => 10.98 * bsa + 0.56 * annZ + 5.89 * lar - 0.79 * (efe23 ? 1 : 0) - 6.78;
+  K.ellipseArea = (d1mm, d2mm) => Math.PI / 4 * (d1mm / 10) * (d2mm / 10);
+  /* Borderline RV (PA/İVS): Minich 2000 TV/MV >0,5; Salvin 2006 TV z >−3; Maskatia 2018 RV alanı ≥6 cm²/m² */
+  K.rvb = I => {
+    const R = [], add = (src, t, met, x) => R.push(Object.assign({ src, cls: '—', t, met: !!met, applies: true }, x || {}));
+    const o = {};
+    if (isN(I.tv) && isN(I.mv) && I.mv > 0) { o.tvmv = I.tv / I.mv; add('Minich 2000', L('TV/MV oranı >0,5 (biventriküler onarımın en iyi göstergesi)', 'TV/MV ratio >0.5 (best predictor of biventricular repair)'), o.tvmv > 0.5); }
+    if (isN(I.tvz)) { o.tvz = I.tvz; add('Salvin 2006 · Ma 2019', L('TV z-skoru >−3', 'TV z-score >−3'), I.tvz > -3); }
+    if (isN(I.rva)) { o.rvai = I.rva; add('Maskatia 2018', L('Bazal RV alanı ≥6 cm²/m² (2V dolaşım için duyarlılık %93, özgüllük %80)', 'Baseline RV area ≥6 cm²/m² (sensitivity 93%, specificity 80% for 2V circulation)'), I.rva >= 6); }
+    add('Cleuziou 2010', L('Tripartit RV', 'Tripartite RV'), I.morph === 'tri', { applies: !!I.morph });
+    add('Ma 2019', L('RV bağımlı koroner dolaşım yok', 'No RV-dependent coronary circulation'), !I.rvdcc);
+    add('Cleuziou 2010', L('Koroner fistül yok', 'No coronary fistulae'), !I.fist);
+    add('Maskatia 2018', L('≥ orta TY (RV büyümesiyle ilişkili)', '≥ moderate TR (associated with RV growth)'), !!I.tr, { info: true });
+    o.R = R;
+    const core = R.filter(r => !r.info && r.applies);
+    o.n = core.filter(r => r.met).length; o.of = core.length;
+    o.verdict = I.rvdcc ? 'uvr' : o.n === o.of ? 'bvr' : o.n >= o.of - 2 ? 'gray' : 'uvr';
+    return o;
+  };
+  /* Ark hipoplazisi: Moulaert 1976 oranları, ağırlık + 1 mm kuralı */
+  K.arch = I => {
+    const o = { R: [] };
+    const add = (t, met, x) => o.R.push(Object.assign({ src: 'Moulaert 1976', cls: '—', t, met: !!met, applies: true }, x || {}));
+    if (isN(I.asc) && I.asc > 0) {
+      if (isN(I.prox)) { o.rp = I.prox / I.asc; add(L('Proksimal transvers ark < çıkan aortanın %60\'ı', 'Proximal transverse arch < 60% of ascending aorta'), o.rp < 0.6); }
+      if (isN(I.dist)) { o.rd = I.dist / I.asc; add(L('Distal transvers ark < çıkan aortanın %50\'si', 'Distal transverse arch < 50% of ascending aorta'), o.rd < 0.5); }
+      if (isN(I.isth)) { o.ri = I.isth / I.asc; add(L('İstmus < çıkan aortanın %40\'ı', 'Isthmus < 40% of ascending aorta'), o.ri < 0.4); }
+    }
+    if (isN(I.w)) {
+      o.wlim = I.w + 1;
+      ['prox', 'dist'].forEach(k => { if (isN(I[k])) add((k === 'prox' ? L('Proksimal', 'Proximal') : L('Distal', 'Distal')) + L(' transvers ark < ağırlık (kg) + 1 mm', ' transverse arch < weight (kg) + 1 mm'), I[k] < o.wlim, { src: L('Pratik kural (Karl)', 'Practical rule (Karl)') }); });
+    }
+    o.n = o.R.filter(r => r.met).length;
+    return o;
+  };
+  /* PFO: RoPE (Kent 2013), PASCAL (Kent 2021) */
+  K.rope = I => {
+    const age = I.age;
+    const ap = !isN(age) ? 0 : age < 30 ? 5 : age < 40 ? 4 : age < 50 ? 3 : age < 60 ? 2 : age < 70 ? 1 : 0;
+    return ap + (I.htn ? 0 : 1) + (I.dm ? 0 : 1) + (I.prior ? 0 : 1) + (I.smoke ? 0 : 1) + (I.cortical ? 1 : 0);
+  };
+  K.pascal = (rope, hr) => rope >= 7 ? (hr ? 'probable' : 'possible') : (hr ? 'possible' : 'unlikely');
+  /* STAT 2020 (STS-EACTS) kategori → model tahmini mortalite aralığı (Jacobs 2021) */
+  K.STATR = { 1: [0.2, 1.3], 2: [1.4, 2.9], 3: [3.0, 6.8], 4: [6.9, 13.0], 5: [13.5, 38.7] };
+
   root.KCalc = K;
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
 })(typeof window !== 'undefined' ? window : globalThis);

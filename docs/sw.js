@@ -1,15 +1,17 @@
 /* EkoKat Karadağ — servis çalışanı: siteyi önbelleğe alır, internetsiz açılmasını sağlar.
    Sürüm her derlemede içerikten üretilir; yeni sürüm kurulunca eski önbellek silinir. */
-const CACHE = 'ekokat-86ccd37edbfd';
+const CACHE = 'ekokat-0fa56bdd3316';
 const PRECACHE = [
  "./",
  "aort/",
  "basinc/",
+ "biventrikuler/",
  "darlik/",
  "en/",
  "en/about/",
  "en/aorta/",
  "en/basics/",
+ "en/biventricular/",
  "en/cath/",
  "en/congenital/",
  "en/function/",

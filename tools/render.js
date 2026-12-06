@@ -12,7 +12,7 @@ global.document = { documentElement: { lang } };
 global.SITE = { base: gBase, group: '', page: '' };
 
 const rd = f => fs.readFileSync(path.join(srcDir, f), 'utf8');
-const app = ['core.js', 'refs.js', 'defs1.js', 'defs2.js'].map(rd).join('\n');
+const app = ['core.js', 'refs.js', 'defs1.js', 'defs2.js', 'defs3.js'].map(rd).join('\n');
 
 const HARNESS = `
 const OUT = { lang: SITE.lang, views: {}, nav: {}, groups: [], calcCount: CALCS.length, refCount: Object.keys(REFS).length };

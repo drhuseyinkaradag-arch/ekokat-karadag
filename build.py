@@ -26,15 +26,15 @@ DATE_ISO = '2026-12-06'
 DATE = {'tr': '6 Aralık 2026', 'en': '6 December 2026'}
 
 PAGES = {
-    'tr': {'home': '', 'aort': 'aort/', 'kateter': 'kateter/', 'girisim': 'girisim/', 'konjenital': 'konjenital/',
+    'tr': {'home': '', 'aort': 'aort/', 'kateter': 'kateter/', 'girisim': 'girisim/', 'konjenital': 'konjenital/', 'biv': 'biventrikuler/',
            'zskor': 'z-skor/', 'darlik': 'darlik/', 'yetersizlik': 'yetersizlik/', 'fonksiyon': 'fonksiyon/',
            'basinc': 'basinc/', 'hacim': 'hacim/', 'temel': 'temel/', 'kaynak': 'kaynaklar/', 'about': 'hakkinda/'},
     'en': {'home': 'en/', 'aort': 'en/aorta/', 'kateter': 'en/cath/', 'girisim': 'en/intervention/',
-           'konjenital': 'en/congenital/', 'zskor': 'en/z-scores/', 'darlik': 'en/stenosis/',
+           'konjenital': 'en/congenital/', 'biv': 'en/biventricular/', 'zskor': 'en/z-scores/', 'darlik': 'en/stenosis/',
            'yetersizlik': 'en/regurgitation/', 'fonksiyon': 'en/function/', 'basinc': 'en/pressure/',
            'hacim': 'en/volume-flow/', 'temel': 'en/basics/', 'kaynak': 'en/references/', 'about': 'en/about/'},
 }
-CALC_GROUPS = ['aort', 'kateter', 'girisim', 'konjenital', 'zskor', 'darlik', 'yetersizlik', 'fonksiyon', 'basinc', 'hacim', 'temel']
+CALC_GROUPS = ['aort', 'kateter', 'girisim', 'konjenital', 'biv', 'zskor', 'darlik', 'yetersizlik', 'fonksiyon', 'basinc', 'hacim', 'temel']
 
 LOGO = ('<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#17211f"/>'
         '<path d="M5 27h7l3-9 4 17 4-24 4 16h12" fill="none" stroke="#3fd69b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -384,7 +384,7 @@ def main():
         shutil.copy(SRC / 'assets' / og, OUT / 'assets' / og)
 
     css = font_css() + (SRC / 'style.css').read_text(encoding='utf-8')
-    app = '\n'.join((SRC / f).read_text(encoding='utf-8') for f in ['core.js', 'refs.js', 'defs1.js', 'defs2.js', 'boot.js'])
+    app = '\n'.join((SRC / f).read_text(encoding='utf-8') for f in ['core.js', 'refs.js', 'defs1.js', 'defs2.js', 'defs3.js', 'boot.js'])
     js = (SRC / 'calc.js').read_text(encoding='utf-8') + "\n;(function(){\n'use strict';\n" + app + '\n})();\n'
     (OUT / 'assets' / 'app.css').write_text(css, encoding='utf-8')
     (OUT / 'assets' / 'app.js').write_text(js, encoding='utf-8')

@@ -411,3 +411,7 @@ noscript .warn{display:block;margin:0 0 16px}
 .tile .ico{grid-row:1/4;margin:2px 0 0}
 .td{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tiles{gap:8px}}
+.cl.c-ok{background:color-mix(in srgb,var(--ecg) 14%,transparent);color:var(--ecg)}
+.st.ok-ok{color:var(--ecg)}
+.fd.dec{margin-top:4px}
+.fd.dec .fr.met .ft{font-weight:700}

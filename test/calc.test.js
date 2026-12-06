@@ -36,6 +36,24 @@ near('PVR', hm.PVR, 1.31, 0.02);
 is('Basamak artışı sayısı', K.stepUp({ svc: 68, ra: 84, rv: 85, pa: 85 }).length, 1);
 is('PH sınıf (erişkin)', K.phClass({ mpap: 30, pawp: 10, pvr: 4, ped: false }).c.startsWith('Prekapiller'), true);
 is('PH sınıf (pediatrik, PVRi 2.5)', K.phClass({ mpap: 30, pawp: 10, pvri: 2.5, ped: true }).f, 'mid');
+
+// Biventriküler adaylık
+near('Rhodes örnek', K.rhodes(0.22, 0.9, 0.85, 1.0), 14 * 0.22 + 0.943 * (0.9 / 0.22) + 4.78 * 0.85 + 0.157 * (1.0 / 0.22) - 12.03, 1e-9);
+near('Colan 2006 eşik çevresi', K.colan06(0.22, -2, 0.8, false), 10.98 * 0.22 - 1.12 + 4.712 - 6.78, 1e-9);
+near('Elips MVA 8x6 mm', K.ellipseArea(8, 6), Math.PI / 4 * 0.48, 1e-9);
+const av1 = K.avsd({ la: 1.0, ra: 3.0 });
+near('AVVI 1/(1+3)', av1.avvi, 0.25, 1e-9);
+is('AVVI 0,25 sağ baskın gri bölge', av1.zone + '/' + av1.dom, 'gray/R');
+is('AVVI 0,15 → UVR', K.avsd({ avvi: 0.15 }).verdict, 'uvr');
+is('AVVI 0,5 + LVII 0,7 → BVR', K.avsd({ avvi: 0.5, lvii0: 7, lvAnn: 10 }).verdict, 'bvr');
+is('RoPE 25y risksiz kortikal', K.rope({ age: 25, cortical: true }), 10);
+is('RoPE 65y HT DM sigara', K.rope({ age: 65, htn: true, dm: true, smoke: true }), 2);
+is('PASCAL 8 + yüksek riskli', K.pascal(8, true), 'probable');
+is('PASCAL 5 + yok', K.pascal(5, false), 'unlikely');
+is('PASCAL 7 + yok', K.pascal(7, false), 'possible');
+is('Ark: 3 kg, prox 3,5 mm, asc 8 mm', K.arch({ w: 3, asc: 8, prox: 3.5, dist: 3, isth: 2.8 }).n, 5);
+is('RVB elverişli', K.rvb({ tv: 9, mv: 12, tvz: -1.5, rva: 7, morph: 'tri' }).verdict, 'bvr');
+is('RVB RVDCC', K.rvb({ tv: 9, mv: 12, rvdcc: true }).verdict, 'uvr');
 // Aort — Marfan örneği
 const ao = K.aorta({ dx: 'marfan', root: 46, asc: 34, prev: 42, months: 12, age: 17, sex: 'M', h: 182, bsa: bH, rf: {} });
 is('Marfan büyüme hızı', Math.round(ao.m.growth), 4);
