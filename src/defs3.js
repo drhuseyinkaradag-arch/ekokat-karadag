@@ -194,7 +194,7 @@ const statRow = id => STAT.find(s => s[0] === id);
 const statTxt = c => fmt(K.STATR[c][0], 1) + '–' + fmt(K.STATR[c][1], 1) + '%';
 
 def({
-  id: 'conot', g: 'konjenital', wide: true,
+  id: 'conot', g: ['rn', 'konjenital'], wide: true,
   t: L('TGA-VSD-LVOTO ve DORV (TGA tipi): Rastelli, REV, Nikaidoh seçimi ve risk', 'TGA-VSD-LVOTO and DORV (TGA type): choosing Rastelli, REV or Nikaidoh, and risk'),
   d: L('Anatomik seçim ölçütleri (Seese 2024), STAT 2020 risk kategorileri ve STS veri tabanı erken sonuçları.', 'Anatomical selection criteria (Seese 2024), STAT 2020 risk categories and early outcomes from the STS database.'),
   kw: 'nikaidoh rastelli rev aort kök translokasyonu double root translocation drt dorv tga vsd lvoto konotrunkal stat risk aortic root translocation conotruncal',
@@ -237,7 +237,7 @@ def({
 });
 
 def({
-  id: 'stat', g: 'konjenital', t: L('STAT 2020 cerrahi risk kategorisi', 'STAT 2020 surgical risk category'),
+  id: 'stat', g: ['rn', 'konjenital'], t: L('STAT 2020 cerrahi risk kategorisi', 'STAT 2020 surgical risk category'),
   d: L('STS-EACTS mortalite skoru (0,1–5,0) ve kategori (1–5) ile kategoriye ait model tahmini mortalite aralığı.', 'STS-EACTS mortality score (0.1–5.0) and category (1–5), with the model-estimated mortality range for the category.'),
   kw: 'stat risk kategori mortalite cerrahi sts eacts rastelli nikaidoh norwood glenn fontan mortality category surgery',
   r: ['jacobs21', 'sts20'],

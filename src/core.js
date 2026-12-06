@@ -2,8 +2,8 @@
 const K = window.KCalc;
 const EN = K.EN, L = K.L, LOC = EN ? 'en-US' : 'tr-TR';
 const PAGES = {
-  tr: { home: '', aort: 'aort/', kateter: 'kateter/', girisim: 'girisim/', konjenital: 'konjenital/', biv: 'biventrikuler/', zskor: 'z-skor/', darlik: 'darlik/', yetersizlik: 'yetersizlik/', fonksiyon: 'fonksiyon/', basinc: 'basinc/', hacim: 'hacim/', temel: 'temel/', kaynak: 'kaynaklar/', about: 'hakkinda/' },
-  en: { home: 'en/', aort: 'en/aorta/', kateter: 'en/cath/', girisim: 'en/intervention/', konjenital: 'en/congenital/', biv: 'en/biventricular/', zskor: 'en/z-scores/', darlik: 'en/stenosis/', yetersizlik: 'en/regurgitation/', fonksiyon: 'en/function/', basinc: 'en/pressure/', hacim: 'en/volume-flow/', temel: 'en/basics/', kaynak: 'en/references/', about: 'en/about/' }
+  tr: { home: '', aort: 'aort/', kateter: 'kateter/', girisim: 'girisim/', konjenital: 'konjenital/', rn: 'rastelli-nikaidoh/', biv: 'biventrikuler/', zskor: 'z-skor/', darlik: 'darlik/', yetersizlik: 'yetersizlik/', fonksiyon: 'fonksiyon/', basinc: 'basinc/', hacim: 'hacim/', temel: 'temel/', kaynak: 'kaynaklar/', about: 'hakkinda/' },
+  en: { home: 'en/', aort: 'en/aorta/', kateter: 'en/cath/', girisim: 'en/intervention/', konjenital: 'en/congenital/', rn: 'en/rastelli-nikaidoh/', biv: 'en/biventricular/', zskor: 'en/z-scores/', darlik: 'en/stenosis/', yetersizlik: 'en/regurgitation/', fonksiyon: 'en/function/', basinc: 'en/pressure/', hacim: 'en/volume-flow/', temel: 'en/basics/', kaynak: 'en/references/', about: 'en/about/' }
 };
 const BD = (typeof document !== 'undefined' && document.body && document.body.dataset) || {};
 const SITE = Object.assign({ base: './', group: '', page: '' }, window.SITE || {}, BD.base ? { base: BD.base, group: BD.group || '', page: BD.page || '' } : {});
@@ -204,6 +204,7 @@ const GROUPS = [
   ['kateter', L('Kateter hemodinamisi', 'Cath hemodynamics'), L('Oksimetri şeması, Fick akımları, şant fraksiyonları, dirençler, PH sınıflaması, vazoreaktivite ve kapak alanı.', 'Oximetry diagram, Fick flows, shunt fractions, resistances, PH classification, vasoreactivity and valve area.')],
   ['girisim', L('Girişim planlama', 'Intervention planning'), L('PA indeksleri, balon ve cihaz seçimi, koarktasyon stent hedefi, kontrast ve heparin.', 'PA indices, balloon and device sizing, coarctation stent target, contrast and heparin.')],
   ['konjenital', L('Konjenital karar destek', 'Congenital decision support'), L('Opere Fallot\'ta PVR, şant kapatılabilirlik, VSD/PDA gradyanları ve Fontan ölçütleri.', 'PVR in repaired tetralogy, shunt operability, VSD/PDA gradients and Fontan criteria.')],
+  ['rn', L('Rastelli ve Nikaidoh', 'Rastelli and Nikaidoh'), L('TGA-VSD-LVOTO ve TGA tipi DORV: Rastelli, REV ve Nikaidoh arasında anatomik seçim ve STAT 2020 risk kategorisi.', 'TGA-VSD-LVOTO and TGA-type DORV: anatomical choice between Rastelli, REV and Nikaidoh, and the STAT 2020 risk category.')],
   ['biv', L('Biventriküler onarım adaylığı', 'Biventricular repair candidacy'), L('Unbalanced AVSD, borderline sol ve sağ ventrikül, ark hipoplazisi: tek mi iki ventrikül kararı için ölçütler.', 'Unbalanced AVSD, borderline left and right ventricle, arch hypoplasia: criteria for the one- or two-ventricle decision.')],
   ['zskor', L('Pediatrik z-skorları', 'Paediatric z-scores'), L('PHN 2017 yapı z-skorları, koroner z-skoru ve Kawasaki sınıflaması, aort kökü z-skoru.', 'PHN 2017 structure z-scores, coronary z-scores with Kawasaki classification, aortic root z-score.')],
   ['darlik', L('Kapak darlıkları', 'Valve stenosis'), L('Aort, mitral, pulmoner ve triküspit darlığında gradyan, alan ve şiddet.', 'Gradients, areas and severity in aortic, mitral, pulmonary and tricuspid stenosis.')],
@@ -216,6 +217,7 @@ const GROUPS = [
 ];
 const ORDER = {
   aort: ['aorta', 'devroot', 'ghent', 'arch'],
+  rn: ['conot', 'stat'],
   biv: ['avsdu', 'blv', 'rvb', 'arch'],
   kateter: ['hemo', 'vo2', 'qpqs', 'phclass', 'avt', 'gorlin', 'o2', 'wu'],
   girisim: ['coa', 'paidx', 'pbpv', 'bavp', 'asddev', 'pfo', 'pdadev', 'arch', 'dbl', 'inoue', 'wilkins', 'contrast', 'heparin'],
@@ -232,6 +234,7 @@ const ICO = {
   kateter: '<path d="M4 44l5-5"/><path d="M8 40c7-3 11-9 14-16 4-8 8-13 14-13 6 0 8 6 4 10-3 3-8 1-7-3 1-3 5-3 5 0"/><circle cx="16" cy="32.5" r=".9"/><circle cx="19" cy="28" r=".9"/>',
   girisim: '<path d="M3 24h42"/><path d="M14 24c0-7 4-9 10-9s10 2 10 9-4 9-10 9-10-2-10-9z"/><path d="M18 17.5l3 13M24 15v18M30 17.5l-3 13"/>',
   konjenital: '<path d="M24 42C14 35 6 28 6 18c0-6 4-10 10-10 4 0 6.5 2 8 5 1.5-3 4-5 8-5 6 0 10 4 10 10 0 10-8 17-18 24z"/><path d="M24 16v7M24 30v6"/><path d="M18 26.5h12M27 24l3 2.5-3 2.5"/>',
+  rn: '<path d="M14 42V30c0-8 20-12 20-20V6"/><path d="M34 42V30c0-8-20-12-20-20V6"/><path d="M9 11l5-5 5 5M29 11l5-5 5 5"/>',
   biv: '<path d="M24 42C14 35 6 28 6 18c0-6 4-10 10-10 4 0 6.5 2 8 5 1.5-3 4-5 8-5 6 0 10 4 10 10 0 10-8 17-18 24z"/><path d="M31 11c-1 9-3 19-7 31"/><path d="M14 22h8M18 18v8"/>',
   zskor: '<path d="M4 38h40"/><path d="M5 37c7 0 10-3 13-11 2-7 4-14 6-14s4 7 6 14c3 8 6 11 13 11"/><path d="M34 38V22" stroke-dasharray="2 3"/><circle cx="34" cy="19" r="2.6" fill="currentColor"/>',
   darlik: '<path d="M3 12h11c6 0 6 8 10 8s4-8 10-8h11"/><path d="M3 36h11c6 0 6-8 10-8s4 8 10 8h11"/><path d="M28 24h14M38 21l4 3-4 3"/>',
@@ -242,7 +245,7 @@ const ICO = {
   temel: '<path d="M6 30L30 6l12 12-24 24z"/><path d="M13 23l4 4M18 18l3 3M23 13l4 4M28 8l3 3"/>',
   kaynak: '<path d="M8 10c6-2 12-1 16 2 4-3 10-4 16-2v28c-6-2-12-1-16 2-4-3-10-4-16-2z"/><path d="M24 12v28"/>'
 };
-const CH = { aort: 'art', kateter: 'pa', girisim: 'ecg', konjenital: 'vio', biv: 'cvp', zskor: 'spo', darlik: 'cvp', yetersizlik: 'cvp', fonksiyon: 'ecg', basinc: 'pa', hacim: 'spo', temel: 'mut', kaynak: 'mut' };
+const CH = { aort: 'art', kateter: 'pa', girisim: 'ecg', konjenital: 'vio', rn: 'art', biv: 'cvp', zskor: 'spo', darlik: 'cvp', yetersizlik: 'cvp', fonksiyon: 'ecg', basinc: 'pa', hacim: 'spo', temel: 'mut', kaynak: 'mut' };
 const icon = (g, cls) => `<svg class="ico i-${cls || 'md'} ch-${CH[g] || 'mut'}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[g] || ''}</svg>`;
 const pageURL = g => SITE.base + (SITE.pages[g] || '');
 const countIn = g => g === 'kaynak' ? Object.keys(REFS).length : CALCS.filter(c => c.g.includes(g)).length;

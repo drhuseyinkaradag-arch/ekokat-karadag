@@ -124,10 +124,10 @@ function pwa() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!had || shown) return;
     shown = true;
-    toast(L('Yeni sürüm hazır.', 'A new version is ready.'), L('Yenile', 'Reload'), () => location.reload());
+    location.reload();
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(SITE.base + 'sw.js').then(reg => {
+    navigator.serviceWorker.register(SITE.base + 'sw.js', { updateViaCache: 'none' }).then(reg => {
       if (!had && reg.installing) reg.installing.addEventListener('statechange', ev => {
         if (ev.target.state === 'activated') toast(L('Site artık internetsiz de açılır.', 'The site now works offline.'));
       });

@@ -28,8 +28,8 @@ import os
 if os.environ.get('LIVE'):
     B = os.environ['LIVE']
 
-PAGES = ['', 'aort/', 'kateter/', 'girisim/', 'konjenital/', 'biventrikuler/', 'z-skor/', 'darlik/', 'yetersizlik/', 'fonksiyon/', 'basinc/',
-         'hacim/', 'temel/', 'kaynaklar/', 'hakkinda/', 'en/', 'en/aorta/', 'en/cath/', 'en/intervention/', 'en/congenital/', 'en/biventricular/',
+PAGES = ['', 'aort/', 'kateter/', 'girisim/', 'konjenital/', 'rastelli-nikaidoh/', 'biventrikuler/', 'z-skor/', 'darlik/', 'yetersizlik/', 'fonksiyon/', 'basinc/',
+         'hacim/', 'temel/', 'kaynaklar/', 'hakkinda/', 'en/', 'en/aorta/', 'en/cath/', 'en/intervention/', 'en/congenital/', 'en/rastelli-nikaidoh/', 'en/biventricular/',
          'en/z-scores/', 'en/stenosis/', 'en/regurgitation/', 'en/function/', 'en/pressure/', 'en/volume-flow/', 'en/basics/',
          'en/references/', 'en/about/']
 errs, fails = [], []
