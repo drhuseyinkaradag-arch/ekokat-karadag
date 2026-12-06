@@ -27,7 +27,7 @@ OUT.chip = chipHTML();
 /* Ana sayfa parçaları (ana sayfa tabanıyla) */
 SITE.base = ${JSON.stringify(hBase)};
 OUT.tiles = '<ul class="tiles">' + GROUPS.filter(g => g[0] !== 'kaynak').map(g => '<li><a class="tile ch-' + CH[g[0]] + '" href="' + pageURL(g[0]) + '">' + icon(g[0], 'md') + '<span class="tn">' + g[1] + '</span><span class="td">' + g[2] + '</span><span class="tc">' + countIn(g[0]) + (EN ? (countIn(g[0]) === 1 ? ' calculator' : ' calculators') : ' hesaplayıcı') + '</span></a></li>').join('') + '</ul>';
-const FEAT = [['aort', 'aorta'], ['kateter', 'hemo'], ['konjenital', 'rtof'], ['konjenital', 'shunt'], ['girisim', 'coa'], ['zskor', 'phn'], ['zskor', 'koroner'], ['girisim', 'paidx']];
+const FEAT = [['kateter', 'hemo'], ['zskor', 'phn'], ['konjenital', 'shunt'], ['girisim', 'paidx'], ['rn', 'conot'], ['biv', 'avsdu'], ['konjenital', 'rtof'], ['girisim', 'coa'], ['aort', 'aorta']];
 OUT.featured = '<ul class="feats">' + FEAT.map(([g, id]) => '<li><a class="feat" href="' + pageURL(g) + '#' + id + '"><b>' + BY[id].t + '</b><span>' + (BY[id].d || '') + '</span></a></li>').join('') + '</ul>';
 {
   const c = BY.hemo, res = c.run(defaultVals(c), derive());

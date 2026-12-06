@@ -795,13 +795,13 @@ function doCopy(btn, text) {
 
 /* ---------- Modüller ---------- */
 const GROUPS = [
-  ['aort', L('Aort ve cerrahi eşik', 'Aorta & surgical thresholds'), L('Tanıya ve gene göre hastaya özel cerrahi eşikler; ASI, AHI, kesit alanı/boy, z-skorları, büyüme hızı ve Marfan Ghent.', 'Patient-specific surgical thresholds by diagnosis and gene; ASI, AHI, area/height, z-scores, growth rate and Marfan Ghent.')],
   ['kateter', L('Kateter hemodinamisi', 'Cath hemodynamics'), L('Oksimetri şeması, Fick akımları, şant fraksiyonları, dirençler, PH sınıflaması, vazoreaktivite ve kapak alanı.', 'Oximetry diagram, Fick flows, shunt fractions, resistances, PH classification, vasoreactivity and valve area.')],
+  ['zskor', L('Pediatrik z-skorları', 'Paediatric z-scores'), L('PHN 2017 yapı z-skorları, koroner z-skoru ve Kawasaki sınıflaması, aort kökü z-skoru.', 'PHN 2017 structure z-scores, coronary z-scores with Kawasaki classification, aortic root z-score.')],
   ['girisim', L('Girişim planlama', 'Intervention planning'), L('PA indeksleri, balon ve cihaz seçimi, koarktasyon stent hedefi, kontrast ve heparin.', 'PA indices, balloon and device sizing, coarctation stent target, contrast and heparin.')],
   ['konjenital', L('Konjenital karar destek', 'Congenital decision support'), L('Opere Fallot\'ta PVR, şant kapatılabilirlik, VSD/PDA gradyanları ve Fontan ölçütleri.', 'PVR in repaired tetralogy, shunt operability, VSD/PDA gradients and Fontan criteria.')],
   ['rn', L('Rastelli ve Nikaidoh', 'Rastelli and Nikaidoh'), L('TGA-VSD-LVOTO ve TGA tipi DORV: Rastelli, REV ve Nikaidoh arasında anatomik seçim ve STAT 2020 risk kategorisi.', 'TGA-VSD-LVOTO and TGA-type DORV: anatomical choice between Rastelli, REV and Nikaidoh, and the STAT 2020 risk category.')],
   ['biv', L('Biventriküler onarım adaylığı', 'Biventricular repair candidacy'), L('Unbalanced AVSD, borderline sol ve sağ ventrikül, ark hipoplazisi: tek mi iki ventrikül kararı için ölçütler.', 'Unbalanced AVSD, borderline left and right ventricle, arch hypoplasia: criteria for the one- or two-ventricle decision.')],
-  ['zskor', L('Pediatrik z-skorları', 'Paediatric z-scores'), L('PHN 2017 yapı z-skorları, koroner z-skoru ve Kawasaki sınıflaması, aort kökü z-skoru.', 'PHN 2017 structure z-scores, coronary z-scores with Kawasaki classification, aortic root z-score.')],
+  ['aort', L('Aort ve cerrahi eşik', 'Aorta & surgical thresholds'), L('Tanıya ve gene göre hastaya özel cerrahi eşikler; ASI, AHI, kesit alanı/boy, z-skorları, büyüme hızı ve Marfan Ghent.', 'Patient-specific surgical thresholds by diagnosis and gene; ASI, AHI, area/height, z-scores, growth rate and Marfan Ghent.')],
   ['darlik', L('Kapak darlıkları', 'Valve stenosis'), L('Aort, mitral, pulmoner ve triküspit darlığında gradyan, alan ve şiddet.', 'Gradients, areas and severity in aortic, mitral, pulmonary and tricuspid stenosis.')],
   ['yetersizlik', L('Kapak yetersizlikleri', 'Valve regurgitation'), L('Süreklilik ve PISA ile yetersizlik hacmi, fraksiyonu ve EROA; yardımcı parametreler.', 'Regurgitant volume, fraction and EROA by continuity and PISA, with supportive parameters.')],
   ['fonksiyon', L('Ventrikül fonksiyonu', 'Ventricular function'), L('LV boyut ve kitle, EF, debi, dP/dt, FAC, MPI, TAPSE ve eksantrisite indeksi.', 'LV size and mass, EF, output, dP/dt, FAC, MPI, TAPSE and eccentricity index.')],
@@ -2503,7 +2503,7 @@ function start() {
   if (ptf) {
     ptf.innerHTML = patientHTML();
     $('#chip').innerHTML = chipHTML();
-    if (window.innerWidth < 700) $('#ptBox').removeAttribute('open');
+    if (window.innerWidth < 700 && SITE.page !== 'home') $('#ptBox').removeAttribute('open');
     ptf.addEventListener('input', e => setPatientFromInput(e.target));
     ptf.addEventListener('change', e => { if (e.target.tagName === 'SELECT') setPatientFromInput(e.target); });
     $('#ptReset').addEventListener('click', () => resetPatient(false));

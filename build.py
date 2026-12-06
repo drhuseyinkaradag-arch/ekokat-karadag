@@ -66,7 +66,7 @@ T = {
         'feedback': 'Hata bildir / öneri', 'install': 'Uygulamayı yükle', 'version': 'Sürüm',
         'calc_word': 'hesaplayıcı',
         'home_title': 'EkoKat · Konjenital eko ve kateter hesaplayıcıları',
-        'home_desc': 'Konjenital kalp hastalığına odaklı {n} ekokardiyografi ve kalp kateterizasyonu hesaplayıcısı: hastaya özel aort cerrahi eşiği, Fick hemodinamisi, PHN z-skorları, girişim planlama ve kılavuz sınıflamaları.',
+        'home_desc': 'Konjenital kalp hastalığına odaklı {n} ekokardiyografi ve kalp kateterizasyonu hesaplayıcısı: Fick hemodinamisi, PHN z-skorları, girişim planlama, konjenital karar destek ve hastaya özel aort cerrahi eşiği.',
         'eyebrow': 'Pediatrik ve konjenital kardiyoloji',
         'h1': 'Eko odası ve kateter laboratuvarı için hesaplar',
         'lead': '{n} hesaplayıcı tek yerde: hastaya özel aort cerrahi eşiği, oksimetri şemalı Fick hemodinamisi, PHN z-skorları, girişim planlama ve kılavuz sınıflamaları. Hasta bilgisini bir kez girin; tüm kartlar onu kullansın.',
@@ -107,7 +107,7 @@ T = {
         'feedback': 'Report a problem / suggest', 'install': 'Install app', 'version': 'Version',
         'calc_word': 'calculators',
         'home_title': 'EkoKat · Congenital echo and cath calculators',
-        'home_desc': '{n} congenital-focused echocardiography and cardiac catheterization calculators: patient-specific aortic surgical thresholds, Fick haemodynamics, PHN z-scores, intervention planning and guideline classifications.',
+        'home_desc': '{n} congenital-focused echocardiography and cardiac catheterization calculators: Fick haemodynamics, PHN z-scores, intervention planning, congenital decision support and patient-specific aortic surgical thresholds.',
         'eyebrow': 'Paediatric and congenital cardiology',
         'h1': 'Calculations for the echo room and the cath lab',
         'lead': '{n} calculators in one place: patient-specific aortic surgical thresholds, Fick haemodynamics with an oximetry diagram, PHN z-scores, intervention planning and guideline classifications. Enter the patient once; every card uses it.',
@@ -315,29 +315,17 @@ def home_main(lang, R):
     rd = t['strip_read']
     read = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in rd)
     return f'''<main id="main" class="home" tabindex="-1">
-  <section class="hero">
-    <div>
-      <h1>{t["h1"]}</h1>
-      <p class="lead">{t["lead"].format(n=n)}</p>
-      <div class="cta"><a class="btn" href="{aort}#aorta">{t["cta1"]}</a><a class="btn gh" href="{kat}#hemo">{t["cta2"]}</a></div>
-      <label class="srch hsrch"><span class="sr">{t["search"]}</span><input id="q" type="search" placeholder="{esc(t["search_ph"])}" autocomplete="off" enterkeyhint="search"></label>
-      <ul class="facts">{facts}</ul>
-    </div>
-    <figure class="strip">
-      {pullback.svg(lang)}
-      <figcaption><dl>{read}</dl></figcaption>
-    </figure>
-  </section>
+  <h1 class="sr">{t["h1"]}</h1>
   <div id="sres" hidden></div>
   <div id="view">
     <section class="sec" id="modules"><h2>{t["mod_h"]}</h2><p>{t["mod_p"]}</p>{R["tiles"]}</section>
     <section class="sec" id="featured"><h2>{t["feat_h"]}</h2><p>{t["feat_p"]}</p>
+      <div class="show sh2"><div><h3>{t["demo_t"]}</h3><p>{t["demo_c"]}</p><a class="go" href="{kat}#hemo">{t["open"]}</a></div>
+        <div class="demo">{R["oxi"]}</div></div>
       <div class="show"><div><h3>{t["show_h"]}</h3><p>{t["show_p"]}</p>
         <p class="sr0">{ah["l"]}: <b>{ah["v"]}</b> {ah["u"]}</p><span class="tag {ah["f"]}">{ah["g"]}</span>{nxt}
         <a class="go" href="{aort}#aorta">{t["open_calc"]}</a></div>
         <div class="rul">{R["ruler"]}</div></div>
-      <div class="show sh2"><div><h3>{t["demo_t"]}</h3><p>{t["demo_c"]}</p><a class="go" href="{kat}#hemo">{t["open"]}</a></div>
-        <div class="demo">{R["oxi"]}</div></div>
       {R["featured"]}</section>
     <section class="sec"><h2>{t["how_h"]}</h2><ol class="steps">{steps}</ol></section>
     <section class="sec" id="install"><h2>{t["inst_h"]}</h2><p>{t["inst_p"]}</p><div class="inst">{inst}</div>
@@ -407,7 +395,7 @@ def main():
         path = P['home']
         doc = (head(lang, 'home', path, t['home_title'], t['home_desc'].format(n=n), hbase, ver, jsonld(lang, R))
                + f'\n<body class="pg-home" data-base="{hbase}" data-group="" data-page="home">\n'
-               + topbar(lang, 'home', hbase, with_search=False) + '\n' + home_main(lang, R) + '\n' + footer(lang, hbase) + '\n</body>\n</html>\n')
+               + topbar(lang, 'home', hbase) + '\n' + patient_panel(lang, R) + '\n' + home_main(lang, R) + '\n' + footer(lang, hbase) + '\n</body>\n</html>\n')
         write(path, doc)
         pages.append(('home', lang, path))
 

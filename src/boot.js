@@ -46,7 +46,7 @@ function start() {
   if (ptf) {
     ptf.innerHTML = patientHTML();
     $('#chip').innerHTML = chipHTML();
-    if (window.innerWidth < 700) $('#ptBox').removeAttribute('open');
+    if (window.innerWidth < 700 && SITE.page !== 'home') $('#ptBox').removeAttribute('open');
     ptf.addEventListener('input', e => setPatientFromInput(e.target));
     ptf.addEventListener('change', e => { if (e.target.tagName === 'SELECT') setPatientFromInput(e.target); });
     $('#ptReset').addEventListener('click', () => resetPatient(false));
