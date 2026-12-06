@@ -1,4 +1,4 @@
-/* EkoKat Karadağ — hesap çekirdeği (saf fonksiyonlar, DOM yok). İki dilli: sayfa dili 'en' ise İngilizce.
+/* EkoKat — hesap çekirdeği (saf fonksiyonlar, DOM yok). İki dilli: sayfa dili 'en' ise İngilizce.
    Tüm eşikler ve denklemler kaynaklarıyla birlikte arayüzde gösterilir. */
 (function (root) {
   'use strict';
@@ -503,7 +503,7 @@
   };
 
   /* ---------- Biventriküler onarım adaylığı ---------- */
-  /* Dengesiz AVSD: AVVI (Jegatheeswaran 2010: sol AV kapak alanı / toplam), Cohen 1996 oranı (sol/sağ),
+  /* Unbalanced AVSD: AVVI (Jegatheeswaran 2010: sol AV kapak alanı / toplam), Cohen 1996 oranı (sol/sağ),
      LVII (Szwast 2011), indekslenmiş VSD (Lugones 2017), LV/RV hacim indeksi (Nathan 2017). */
   K.avsd = I => {
     const R = [], o = {};
@@ -774,7 +774,7 @@ function copyText(c, el) {
   (res.out || []).filter(Boolean).forEach(r => Lines.push(strip(r.l) + ': ' + strip(r.vs) + (r.u ? ' ' + strip(r.u) : '') + (r.g ? ' (' + strip(r.g) + ')' : '')));
   (res.copy || []).forEach(x => Lines.push(strip(x)));
   (res.notes || []).forEach(n => Lines.push('• ' + strip(n)));
-  Lines.push(L('EkoKat Karadağ · klinik karar destek amaçlıdır.', 'EkoKat Karadağ · for clinical decision support only.'));
+  Lines.push(L('EkoKat · klinik karar destek amaçlıdır.', 'EkoKat · for clinical decision support only.'));
   return Lines.join('\n');
 }
 function doCopy(btn, text) {
@@ -799,7 +799,7 @@ const GROUPS = [
   ['kateter', L('Kateter hemodinamisi', 'Cath hemodynamics'), L('Oksimetri şeması, Fick akımları, şant fraksiyonları, dirençler, PH sınıflaması, vazoreaktivite ve kapak alanı.', 'Oximetry diagram, Fick flows, shunt fractions, resistances, PH classification, vasoreactivity and valve area.')],
   ['girisim', L('Girişim planlama', 'Intervention planning'), L('PA indeksleri, balon ve cihaz seçimi, koarktasyon stent hedefi, kontrast ve heparin.', 'PA indices, balloon and device sizing, coarctation stent target, contrast and heparin.')],
   ['konjenital', L('Konjenital karar destek', 'Congenital decision support'), L('Opere Fallot\'ta PVR, şant kapatılabilirlik, VSD/PDA gradyanları ve Fontan ölçütleri.', 'PVR in repaired tetralogy, shunt operability, VSD/PDA gradients and Fontan criteria.')],
-  ['biv', L('Biventriküler onarım adaylığı', 'Biventricular repair candidacy'), L('Dengesiz AVSD, borderline sol ve sağ ventrikül, ark hipoplazisi: tek mi iki ventrikül kararı için ölçütler.', 'Unbalanced AVSD, borderline left and right ventricle, arch hypoplasia: criteria for the one- or two-ventricle decision.')],
+  ['biv', L('Biventriküler onarım adaylığı', 'Biventricular repair candidacy'), L('Unbalanced AVSD, borderline sol ve sağ ventrikül, ark hipoplazisi: tek mi iki ventrikül kararı için ölçütler.', 'Unbalanced AVSD, borderline left and right ventricle, arch hypoplasia: criteria for the one- or two-ventricle decision.')],
   ['zskor', L('Pediatrik z-skorları', 'Paediatric z-scores'), L('PHN 2017 yapı z-skorları, koroner z-skoru ve Kawasaki sınıflaması, aort kökü z-skoru.', 'PHN 2017 structure z-scores, coronary z-scores with Kawasaki classification, aortic root z-score.')],
   ['darlik', L('Kapak darlıkları', 'Valve stenosis'), L('Aort, mitral, pulmoner ve triküspit darlığında gradyan, alan ve şiddet.', 'Gradients, areas and severity in aortic, mitral, pulmonary and tricuspid stenosis.')],
   ['yetersizlik', L('Kapak yetersizlikleri', 'Valve regurgitation'), L('Süreklilik ve PISA ile yetersizlik hacmi, fraksiyonu ve EROA; yardımcı parametreler.', 'Regurgitant volume, fraction and EROA by continuity and PISA, with supportive parameters.')],
@@ -2162,7 +2162,7 @@ function decHTML(list, title) {
 
 def({
   id: 'avsdu', g: 'biv', wide: true,
-  t: L('Dengesiz AVSD: biventriküler mi univentriküler mi?', 'Unbalanced AVSD: biventricular or univentricular?'),
+  t: L('Unbalanced AVSD: biventriküler mi univentriküler mi?', 'Unbalanced AVSD: biventricular or univentricular?'),
   d: L('AV kapak indeksi (AVVI), sol/sağ kapak oranı, LV giriş akımı indeksi (LVII), indekslenmiş VSD, RV/LV giriş açısı ve küçük ventrikül hacmi; CHSS çalışmaları.', 'AV valve index (AVVI), left/right valve ratio, LV inflow index (LVII), indexed VSD, RV/LV inflow angle and small-ventricle volume; CHSS studies.'),
   kw: 'avsd dengesiz unbalanced avvi lvii inflow angle giriş açısı ortak atriyoventriküler kanal tek ventrikül biventriküler common atrioventricular canal single ventricle',
   r: ['jegath10', 'cohen96', 'szwast11', 'cohen13', 'lugones17', 'nathan17', 'meza19'],
@@ -2199,7 +2199,7 @@ def({
       out, below: decHTML(o.R, L('Lehte (+) ve aleyhte (−) ölçütler', 'Favourable (+) and unfavourable (−) criteria')), copy,
       notes: [L('Bu ölçütler birbiriyle zayıf ilişkilidir (Meza 2019, CHSS); tek bir indeksle karar verilmemeli.', 'These indices correlate weakly with each other (Meza 2019, CHSS); no single index should decide.'),
         L('Daha geniş RV/LV giriş açısı biventriküler onarım lehinedir (Cohen 2013); doğrulanmış kesme değeri yoktur.', 'A wider RV/LV inflow angle favours biventricular repair (Cohen 2013); no validated cut-off exists.'),
-        L('İndekslenmiş VSD eşikleri orta derece dengesizlikte (AVVI 0,2–0,39) önerilmiştir (Lugones 2017).', 'Indexed VSD thresholds were proposed for moderate unbalance (AVVI 0.2–0.39) (Lugones 2017).'),
+        L('İndekslenmiş VSD eşikleri orta derece unbalanced AVSD olgularında (AVVI 0,2–0,39) önerilmiştir (Lugones 2017).', 'Indexed VSD thresholds were proposed for moderate unbalance (AVVI 0.2–0.39) (Lugones 2017).'),
         L('Sol AV kapak darlığı/yetersizliği, LVOT darlığı, ark hipoplazisi ve küçük ventrikülün apeksi oluşturup oluşturmadığı kararı değiştirir.', 'Left AV valve stenosis/regurgitation, LVOT obstruction, arch hypoplasia and whether the small ventricle forms the apex all change the decision.')]
     };
   }

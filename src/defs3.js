@@ -22,7 +22,7 @@ function decHTML(list, title) {
 
 def({
   id: 'avsdu', g: 'biv', wide: true,
-  t: L('Dengesiz AVSD: biventriküler mi univentriküler mi?', 'Unbalanced AVSD: biventricular or univentricular?'),
+  t: L('Unbalanced AVSD: biventriküler mi univentriküler mi?', 'Unbalanced AVSD: biventricular or univentricular?'),
   d: L('AV kapak indeksi (AVVI), sol/sağ kapak oranı, LV giriş akımı indeksi (LVII), indekslenmiş VSD, RV/LV giriş açısı ve küçük ventrikül hacmi; CHSS çalışmaları.', 'AV valve index (AVVI), left/right valve ratio, LV inflow index (LVII), indexed VSD, RV/LV inflow angle and small-ventricle volume; CHSS studies.'),
   kw: 'avsd dengesiz unbalanced avvi lvii inflow angle giriş açısı ortak atriyoventriküler kanal tek ventrikül biventriküler common atrioventricular canal single ventricle',
   r: ['jegath10', 'cohen96', 'szwast11', 'cohen13', 'lugones17', 'nathan17', 'meza19'],
@@ -59,7 +59,7 @@ def({
       out, below: decHTML(o.R, L('Lehte (+) ve aleyhte (−) ölçütler', 'Favourable (+) and unfavourable (−) criteria')), copy,
       notes: [L('Bu ölçütler birbiriyle zayıf ilişkilidir (Meza 2019, CHSS); tek bir indeksle karar verilmemeli.', 'These indices correlate weakly with each other (Meza 2019, CHSS); no single index should decide.'),
         L('Daha geniş RV/LV giriş açısı biventriküler onarım lehinedir (Cohen 2013); doğrulanmış kesme değeri yoktur.', 'A wider RV/LV inflow angle favours biventricular repair (Cohen 2013); no validated cut-off exists.'),
-        L('İndekslenmiş VSD eşikleri orta derece dengesizlikte (AVVI 0,2–0,39) önerilmiştir (Lugones 2017).', 'Indexed VSD thresholds were proposed for moderate unbalance (AVVI 0.2–0.39) (Lugones 2017).'),
+        L('İndekslenmiş VSD eşikleri orta derece unbalanced AVSD olgularında (AVVI 0,2–0,39) önerilmiştir (Lugones 2017).', 'Indexed VSD thresholds were proposed for moderate unbalance (AVVI 0.2–0.39) (Lugones 2017).'),
         L('Sol AV kapak darlığı/yetersizliği, LVOT darlığı, ark hipoplazisi ve küçük ventrikülün apeksi oluşturup oluşturmadığı kararı değiştirir.', 'Left AV valve stenosis/regurgitation, LVOT obstruction, arch hypoplasia and whether the small ventricle forms the apex all change the decision.')]
     };
   }

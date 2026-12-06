@@ -55,7 +55,7 @@ li{{font-size:26px;padding:10px 20px;border-radius:10px;border:2px solid rgb(255
 </style></head><body>
 <svg class="ecg" width="760" height="330" viewBox="0 -1 44 25"><path d="M0 14h12l3-9 4 17 4-21 4 13h17" fill="none" stroke="{GREEN}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div><div class="top"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#fff" fill-opacity=".08"/><path d="{TRACE}" fill="none" stroke="{GREEN}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="27" r="3.4" fill="{RED}"/></svg>
-<h1>EkoKat <span>Karadağ</span></h1></div><p>{sub}</p></div>
+<h1>EkoKat</h1></div><p>{sub}</p></div>
 <ul>{lis}</ul></body></html>'''
 
 
@@ -83,7 +83,7 @@ def main():
         ]:
             pg = b.new_page(viewport={'width': 1200, 'height': 630})
             tmp = OUT / f'_og-{lang}.html'
-            tmp.write_text(og_html('EkoKat Karadağ', sub, bl), encoding='utf-8')
+            tmp.write_text(og_html('EkoKat', sub, bl), encoding='utf-8')
             pg.goto(tmp.as_uri())
             pg.evaluate('document.fonts.ready')
             pg.wait_for_timeout(300)

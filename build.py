@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EkoKat Karadağ — statik site derleyicisi.
+"""EkoKat — statik site derleyicisi.
 src/ altındaki kaynaklardan docs/ klasörüne iki dilli (TR/EN), çok sayfalı, internetsiz çalışan
 (PWA) bir site üretir. Hesaplayıcı kartları Node ile derleme anında ön-işlenir (tools/render.js).
 Kullanım:  python3 build.py        (Node 18+ gerekir)"""
@@ -65,7 +65,7 @@ T = {
         'disclaimer': 'Klinik karar destek ve eğitim amaçlıdır; tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir. Eşikler 2022 ACC/AHA, 2024 ESC, 2020 ESC ACHD, 2025 ACC/AHA ACHD, 2022 ESC/ERS, 7. WSPH 2024 ve ASE/EACVI önerilerine dayanır.',
         'feedback': 'Hata bildir / öneri', 'install': 'Uygulamayı yükle', 'version': 'Sürüm',
         'calc_word': 'hesaplayıcı',
-        'home_title': 'EkoKat Karadağ · Konjenital eko ve kateter hesaplayıcıları',
+        'home_title': 'EkoKat · Konjenital eko ve kateter hesaplayıcıları',
         'home_desc': 'Konjenital kalp hastalığına odaklı {n} ekokardiyografi ve kalp kateterizasyonu hesaplayıcısı: hastaya özel aort cerrahi eşiği, Fick hemodinamisi, PHN z-skorları, girişim planlama ve kılavuz sınıflamaları.',
         'eyebrow': 'Pediatrik ve konjenital kardiyoloji',
         'h1': 'Eko odası ve kateter laboratuvarı için hesaplar',
@@ -90,8 +90,8 @@ T = {
                  ('Android', 'Chrome menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin.'),
                  ('Bilgisayar', 'Chrome veya Edge adres çubuğundaki yükleme simgesine tıklayın.')],
         'priv': 'Girdiğiniz değerler yalnızca tarayıcınızda işlenir; hiçbir sunucuya gönderilmez.',
-        'about_title': 'Hakkında · EkoKat Karadağ',
-        'about_desc': 'EkoKat Karadağ’ın amacı, yöntemi, gizlilik ilkeleri, sorumluluk reddi, iletişim ve atıf bilgisi.',
+        'about_title': 'Hakkında · EkoKat',
+        'about_desc': 'EkoKat’ın amacı, yöntemi, gizlilik ilkeleri, sorumluluk reddi, iletişim ve atıf bilgisi.',
         'nf_title': 'Sayfa bulunamadı', 'nf_p': 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.',
     },
     'en': {
@@ -106,7 +106,7 @@ T = {
         'disclaimer': 'For clinical decision support and education; diagnosis and treatment decisions rest with the treating physician. Thresholds are based on the 2022 ACC/AHA, 2024 ESC, 2020 ESC ACHD, 2025 ACC/AHA ACHD, 2022 ESC/ERS, 7th WSPH 2024 and ASE/EACVI recommendations.',
         'feedback': 'Report a problem / suggest', 'install': 'Install app', 'version': 'Version',
         'calc_word': 'calculators',
-        'home_title': 'EkoKat Karadağ · Congenital echo and cath calculators',
+        'home_title': 'EkoKat · Congenital echo and cath calculators',
         'home_desc': '{n} congenital-focused echocardiography and cardiac catheterization calculators: patient-specific aortic surgical thresholds, Fick haemodynamics, PHN z-scores, intervention planning and guideline classifications.',
         'eyebrow': 'Paediatric and congenital cardiology',
         'h1': 'Calculations for the echo room and the cath lab',
@@ -131,8 +131,8 @@ T = {
                  ('Android', 'In the Chrome menu choose “Install app” or “Add to Home screen”.'),
                  ('Computer', 'Click the install icon in the Chrome or Edge address bar.')],
         'priv': 'The values you enter are processed only in your browser and are never sent to a server.',
-        'about_title': 'About · EkoKat Karadağ',
-        'about_desc': 'Purpose, methods, privacy, disclaimer, contact and citation details for EkoKat Karadağ.',
+        'about_title': 'About · EkoKat',
+        'about_desc': 'Purpose, methods, privacy, disclaimer, contact and citation details for EkoKat.',
         'nf_title': 'Page not found', 'nf_p': 'The page you are looking for may have moved or never existed.',
     },
 }
@@ -140,7 +140,7 @@ T = {
 ABOUT = {
     'tr': '''<article class="prose">
 <h1>Hakkında</h1>
-<p class="lede">EkoKat Karadağ, konjenital kalp hastalığı olan çocuk ve erişkinlerin ekokardiyografi ve kalp kateterizasyonu değerlendirmesinde sık kullanılan hesapları bir araya getiren ücretsiz bir klinik hesaplayıcı paketidir.</p>
+<p class="lede">EkoKat, konjenital kalp hastalığı olan çocuk ve erişkinlerin ekokardiyografi ve kalp kateterizasyonu değerlendirmesinde sık kullanılan hesapları bir araya getiren ücretsiz bir klinik hesaplayıcı paketidir.</p>
 <p>Pediatrik kardiyoloji uzmanı Dr. Hüseyin Karadağ tarafından, konjenital ve girişimsel kardiyoloji pratiğinin günlük gereksinimleri için hazırlanmıştır. Amaç, eko odasında ve kateter laboratuvarında aynı anda birkaç kaynağa bakma gereğini azaltmak ve kılavuz eşiklerini doğrudan hastaya uygulayabilmektir.</p>
 <h2>Neler var?</h2>
 <ul>
@@ -155,12 +155,12 @@ ABOUT = {
 <p>Girdiğiniz değerler yalnızca tarayıcınızda işlenir; hiçbir sunucuya gönderilmez. Hasta bilgileri sayfalar arasında yalnızca açık sekmede tutulur ve sekme kapanınca silinir. Cihazınızda kalıcı olarak saklanan tek tercih, seçtiğiniz vücut yüzey alanı formülüdür. Çerez, analitik ya da üçüncü taraf takip kodu kullanılmaz; yazı tipleri de sitenin içinden yüklenir.</p>
 <p>Site GitHub Pages üzerinde barındırılır. GitHub, sunucu erişim kayıtlarını (örneğin IP adresi) kendi gizlilik bildirimine göre işler.</p>
 <h2>Sorumluluk reddi</h2>
-<p>EkoKat Karadağ klinik karar destek ve eğitim amaçlıdır; tıbbi cihaz değildir. Sonuçlar ölçüm kalitesine, kullanılan denklemin geçerlilik aralığına ve kılavuzların yorumuna bağlıdır. Tanı ve tedavi kararı, hastayı değerlendiren hekimin klinik yargısına aittir. Kritik kararlardan önce değerleri ve eşikleri özgün kaynaklarından doğrulayın.</p>
+<p>EkoKat klinik karar destek ve eğitim amaçlıdır; tıbbi cihaz değildir. Sonuçlar ölçüm kalitesine, kullanılan denklemin geçerlilik aralığına ve kılavuzların yorumuna bağlıdır. Tanı ve tedavi kararı, hastayı değerlendiren hekimin klinik yargısına aittir. Kritik kararlardan önce değerleri ve eşikleri özgün kaynaklarından doğrulayın.</p>
 <h2>İletişim ve katkı</h2>
 <p>Hata bildirimi, eksik hesaplayıcı önerisi ya da kaynak düzeltmesi için GitHub üzerinden kayıt açabilirsiniz: <a href="{repo}/issues" rel="noopener">github.com/drhuseyinkaradag-arch/ekokat-karadag/issues</a>. Lütfen bildirimlere hasta kimliğini ortaya çıkarabilecek bilgi eklemeyin.</p>
 <h2>Atıf</h2>
 <p>Bu aracı bir yayında ya da sunumda kullanırsanız şu biçimde kaynak gösterebilirsiniz:</p>
-<p class="cite">Karadağ H. EkoKat Karadağ: konjenital ağırlıklı ekokardiyografi ve kateter hesaplayıcıları [İnternet]. 2026 [erişim tarihi: gün ay yıl]. Erişim adresi: {url}</p>
+<p class="cite">Karadağ H. EkoKat: konjenital ağırlıklı ekokardiyografi ve kateter hesaplayıcıları [İnternet]. 2026 [erişim tarihi: gün ay yıl]. Erişim adresi: {url}</p>
 <h2>Sürüm geçmişi</h2>
 <p class="ver"><b>1.0</b> · {date} — İlk yayın: {n} hesaplayıcı, {m} modül, Türkçe ve İngilizce arayüz, telefona kurulum ve internetsiz kullanım.</p>
 <h2>Yazı tipi</h2>
@@ -168,7 +168,7 @@ ABOUT = {
 </article>''',
     'en': '''<article class="prose">
 <h1>About</h1>
-<p class="lede">EkoKat Karadağ is a free suite of clinical calculators that brings together the calculations used most often when assessing children and adults with congenital heart disease by echocardiography and cardiac catheterization.</p>
+<p class="lede">EkoKat is a free suite of clinical calculators that brings together the calculations used most often when assessing children and adults with congenital heart disease by echocardiography and cardiac catheterization.</p>
 <p>It was built by Dr. Hüseyin Karadağ, paediatric cardiologist, for the day-to-day needs of congenital and interventional cardiology practice. The aim is to cut down on juggling several sources in the echo room and the cath lab, and to apply guideline thresholds directly to the patient.</p>
 <h2>What is included</h2>
 <ul>
@@ -183,12 +183,12 @@ ABOUT = {
 <p>The values you enter are processed only in your browser and are never sent to a server. Patient details are kept across pages in the open tab only and are deleted when the tab closes. The one preference stored on your device is the body surface area formula you choose. There are no cookies, analytics or third-party trackers, and the fonts are served from the site itself.</p>
 <p>The site is hosted on GitHub Pages. GitHub processes server access logs (such as IP addresses) under its own privacy statement.</p>
 <h2>Disclaimer</h2>
-<p>EkoKat Karadağ is intended for clinical decision support and education; it is not a medical device. Results depend on measurement quality, the validity range of each equation and how the guidelines are interpreted. Diagnosis and treatment decisions rest with the clinical judgement of the physician caring for the patient. Check values and thresholds against the original sources before any critical decision.</p>
+<p>EkoKat is intended for clinical decision support and education; it is not a medical device. Results depend on measurement quality, the validity range of each equation and how the guidelines are interpreted. Diagnosis and treatment decisions rest with the clinical judgement of the physician caring for the patient. Check values and thresholds against the original sources before any critical decision.</p>
 <h2>Contact and contributions</h2>
 <p>To report a problem, suggest a missing calculator or correct a reference, open an issue on GitHub: <a href="{repo}/issues" rel="noopener">github.com/drhuseyinkaradag-arch/ekokat-karadag/issues</a>. Please do not include anything that could identify a patient.</p>
 <h2>How to cite</h2>
 <p>If you use this tool in a publication or presentation, you can cite it as:</p>
-<p class="cite">Karadağ H. EkoKat Karadağ: congenital-focused echocardiography and catheterization calculators [Internet]. 2026 [cited year month day]. Available from: {url}</p>
+<p class="cite">Karadağ H. EkoKat: congenital-focused echocardiography and catheterization calculators [Internet]. 2026 [cited year month day]. Available from: {url}</p>
 <h2>Version history</h2>
 <p class="ver"><b>1.0</b> · {date} — First release: {n} calculators, {m} modules, Turkish and English interface, installable and usable offline.</p>
 <h2>Typeface</h2>
@@ -237,7 +237,7 @@ def head(lang, key, path, title, desc, base, ver, extra=''):
 <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="EkoKat">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="EkoKat Karadağ">
+<meta property="og:site_name" content="EkoKat">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE_URL}{path}">
@@ -262,7 +262,7 @@ def topbar(lang, key, base, with_search=True):
     cur = ' aria-current="page"' if key == 'about' else ''
     return f'''<a class="skip" href="#main">{t["skip"]}</a>
 <header class="top">
-  <a class="brand" href="{base}{PAGES[lang]["home"]}">{LOGO}<span><span class="bn">EkoKat <span>Karadağ</span></span><span class="bs">{t["tagline"]}</span></span></a>
+  <a class="brand" href="{base}{PAGES[lang]["home"]}">{LOGO}<span><span class="bn">EkoKat</span></span></a>
   {srch}
   <nav class="tnav" aria-label="{t["site_nav"]}"><a href="{base}{PAGES[lang]["about"]}"{cur}>{t["about"]}</a><a class="lng" href="{base}{alt}" hreflang="{other}" lang="{other}" title="{esc(t["switch"])}" data-alt>{other.upper()}</a></nav>
 </header>'''
@@ -281,7 +281,7 @@ def footer(lang, base):
     t = T[lang]
     P = PAGES[lang]
     return f'''<footer class="foot"><div class="fw0">
-  <p><b>EkoKat Karadağ</b> · {t["disclaimer"]}</p>
+  <p><b>EkoKat</b> · {t["disclaimer"]}</p>
   <p class="fl0"><a href="{base}{P["home"]}">{t["home"]}</a><a href="{base}{P["kaynak"]}">{t["refs"]}</a><a href="{base}{P["about"]}">{t["about"]}</a><a href="{REPO}/issues" rel="noopener">{t["feedback"]}</a><button type="button" class="lnk" data-install hidden>{t["install"]}</button></p>
   <p class="fv">{t["version"]} {VERSION} · {DATE[lang]}</p>
 </div></footer>'''
@@ -346,7 +346,7 @@ def home_main(lang, R):
 
 def jsonld(lang, R):
     d = {
-        '@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'EkoKat Karadağ',
+        '@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'EkoKat',
         'url': SITE_URL + PAGES[lang]['home'], 'inLanguage': lang, 'applicationCategory': 'HealthApplication',
         'operatingSystem': 'Any', 'isAccessibleForFree': True,
         'description': T[lang]['home_desc'].format(n=R['calcCount']),
@@ -413,7 +413,7 @@ def main():
         for key in CALC_GROUPS + ['kaynak']:
             path = P[key]
             g = groups[key]
-            title = f'{g["name"]} · EkoKat Karadağ'
+            title = f'{g["name"]} · EkoKat'
             desc = g['desc']
             body = topbar(lang, key, gbase) + '\n'
             if key != 'kaynak':
@@ -439,13 +439,13 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sayfa bulunamadı · Page not found · EkoKat Karadağ</title>
+<title>Sayfa bulunamadı · Page not found · EkoKat</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="{BASEPATH}assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{BASEPATH}assets/app.css?v={ver}">
 </head>
 <body>
-<header class="top"><a class="brand" href="{BASEPATH}">{LOGO}<span><span class="bn">EkoKat <span>Karadağ</span></span><span class="bs">{T["tr"]["tagline"]}</span></span></a></header>
+<header class="top"><a class="brand" href="{BASEPATH}">{LOGO}<span><span class="bn">EkoKat</span></span></a></header>
 <main class="nf">
 <h1>{T["tr"]["nf_title"]}</h1><p>{T["tr"]["nf_p"]}</p>
 <p lang="en"><b>{T["en"]["nf_title"]}.</b> {T["en"]["nf_p"]}</p>
@@ -462,7 +462,7 @@ def main():
         sc = [('aort', '#aorta', T[lang]['cta1']), ('kateter', '#hemo', T[lang]['cta2']),
               ('zskor', '', 'PHN z' if lang == 'en' else 'PHN z-skorları'), ('konjenital', '', 'Congenital' if lang == 'en' else 'Konjenital')]
         man = {
-            'id': P['home'] or './', 'name': 'EkoKat Karadağ', 'short_name': 'EkoKat',
+            'id': P['home'] or './', 'name': 'EkoKat', 'short_name': 'EkoKat',
             'description': T[lang]['tagline'], 'lang': lang, 'dir': 'ltr',
             'start_url': P['home'] or './', 'scope': './', 'display': 'standalone',
             'background_color': '#ffffff', 'theme_color': '#ffffff', 'categories': ['medical', 'health', 'education'],

@@ -1,4 +1,4 @@
-/* EkoKat Karadağ — hesap çekirdeği (saf fonksiyonlar, DOM yok). İki dilli: sayfa dili 'en' ise İngilizce.
+/* EkoKat — hesap çekirdeği (saf fonksiyonlar, DOM yok). İki dilli: sayfa dili 'en' ise İngilizce.
    Tüm eşikler ve denklemler kaynaklarıyla birlikte arayüzde gösterilir. */
 (function (root) {
   'use strict';
@@ -503,7 +503,7 @@
   };
 
   /* ---------- Biventriküler onarım adaylığı ---------- */
-  /* Dengesiz AVSD: AVVI (Jegatheeswaran 2010: sol AV kapak alanı / toplam), Cohen 1996 oranı (sol/sağ),
+  /* Unbalanced AVSD: AVVI (Jegatheeswaran 2010: sol AV kapak alanı / toplam), Cohen 1996 oranı (sol/sağ),
      LVII (Szwast 2011), indekslenmiş VSD (Lugones 2017), LV/RV hacim indeksi (Nathan 2017). */
   K.avsd = I => {
     const R = [], o = {};

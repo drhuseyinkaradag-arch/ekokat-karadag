@@ -1,6 +1,6 @@
-/* EkoKat Karadağ — servis çalışanı: siteyi önbelleğe alır, internetsiz açılmasını sağlar.
+/* EkoKat — servis çalışanı: siteyi önbelleğe alır, internetsiz açılmasını sağlar.
    Sürüm her derlemede içerikten üretilir; yeni sürüm kurulunca eski önbellek silinir. */
-const CACHE = 'ekokat-0fa56bdd3316';
+const CACHE = 'ekokat-7c4a66f75f28';
 const PRECACHE = [
  "./",
  "aort/",

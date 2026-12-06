@@ -1,4 +1,4 @@
-# EkoKat Karadağ
+# EkoKat
 
 Konjenital ağırlıklı ekokardiyografi ve kalp kateterizasyonu hesaplayıcıları — Türkçe ve İngilizce, telefona kurulabilir, internetsiz çalışır.
 
@@ -40,6 +40,6 @@ Hata bildirimi ve öneriler için [Issues](https://github.com/drhuseyinkaradag-a
 
 ---
 
-**EkoKat Karadağ** is a set of congenital-focused echocardiography and cardiac catheterization calculators in Turkish and English, installable and usable offline. For clinical decision support and education only; not a medical device.
+**EkoKat** is a set of congenital-focused echocardiography and cardiac catheterization calculators in Turkish and English, installable and usable offline. For clinical decision support and education only; not a medical device.
 
 Yazı tipi / Typeface: IBM Plex Sans, SIL Open Font License 1.1 (`src/assets/fonts/OFL.txt`).
