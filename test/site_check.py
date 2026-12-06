@@ -24,6 +24,9 @@ srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind'
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8)
 B = f'http://localhost:{port}/ekokat-karadag/'
+import os
+if os.environ.get('LIVE'):
+    B = os.environ['LIVE']
 
 PAGES = ['', 'aort/', 'kateter/', 'girisim/', 'konjenital/', 'z-skor/', 'darlik/', 'yetersizlik/', 'fonksiyon/', 'basinc/',
          'hacim/', 'temel/', 'kaynaklar/', 'hakkinda/', 'en/', 'en/aorta/', 'en/cath/', 'en/intervention/', 'en/congenital/',
