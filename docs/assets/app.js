@@ -2593,8 +2593,6 @@ function pwa() {
     }).catch(() => { /* kayıt başarısız: site yine çalışır */ });
   });
 }
-start();
-
 /* Anonim kullanım sayımı (GoatCounter, çerezsiz): yalnız açılan sayfa ve hesaplanan kartın adı gider.
    Girilen ölçümler ve hasta bilgileri hiçbir zaman gönderilmez. Yerel denemeler ve otomatik testler sayılmaz. */
 const GC_URL = 'https://drhuseyinkaradag.goatcounter.com/count';
@@ -2612,5 +2610,7 @@ function countCalc(c) {
   COUNTED.add(c.id);
   try { gc.count({ path: 'hesaplama/' + c.id, title: String(c.t || c.id), event: true }); } catch (e) { /* sayım başarısız: hesap etkilenmez */ }
 }
+
+start();
 
 })();
