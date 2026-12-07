@@ -761,7 +761,7 @@ function cardHTML(c, px, pre) {
   ${c.fig ? `<div class="fig ${c.fig}"><svg role="img" aria-label="${strip(c.t)}"></svg></div>` : ''}
   <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false">${c.f.map(f => fieldHTML(c, f, px, hid(f))).join('')}</form><div class="ro" aria-live="polite">${pre ? renderRes(res) : ''}</div></div>
   <div class="rb">${pre ? (res.below || '') : ''}</div>
-  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Bu sayfadaki bütün kartların ölçümlerini siler; hasta bilgileri (yaş, kilo, boy) korunur', 'Clears the measurements in every card on this page; patient details (age, weight, height) are kept')}">${L('Sayfayı temizle', 'Clear page')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
+  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Bu modüldeki bütün kartların ölçümlerini siler; yaş, cinsiyet, boy, kilo ve VYA korunur', 'Clears the measurements in every card of this module; age, sex, height, weight and BSA are kept')}">${L('Modülü temizle', 'Clear module')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
 </article>`;
 }
 function readVals(c, el) {
@@ -2549,11 +2549,22 @@ function resetPatient(blank) {
   $$('#main .lk input').forEach(i => { delete i.dataset.dirty; });
   refreshLinked();
 }
-/* Kart düzeyi: örnek ölçümleri boşalt (sayı alanları boş, işaret kutuları kapalı; seçim listeleri ve hasta panelinden gelen alanlar kalır) */
+/* Kart düzeyi: örnek ölçümleri boşalt (sayı alanları boş, işaret kutuları kapalı, seçimler ilk seçenekte; yaş, boy, kilo ve VYA kalır) */
+/* Hasta panelinden gelen alanlardan yalnız kimlik/vücut ölçüleri korunur; nabız, KB, Hb, kreatinin gibi ölçümler bu kartta boşaltılır (panel değişmez) */
+const KEEP_PT = ['age', 'ageM', 'sex', 'h', 'w', 'bsa', 'bsaH', 'bsaD', 'bsaM', 'bmi', 'method'];
 function clearCard(c, el) {
   c.f.forEach(f => {
-    if (f.t === 'c') { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.checked = false; }
-    else if (f.t === 'n' && !f.p) { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.value = ''; }
+    if (f.t === 's') {
+      /* Örnek seçimler (ör. Marfan tanısı, Ghent bulguları) ilk seçeneğe döner */
+      const v0 = String(f.o[0][0]), sel = el.querySelector('select[name="' + f.k + '"]');
+      if (sel) sel.value = v0;
+      else { const r = el.querySelector('input[type="radio"][name="' + f.k + '"][value="' + v0 + '"]'); if (r) r.checked = true; }
+      return;
+    }
+    const i = el.querySelector('input[name="' + f.k + '"]');
+    if (!i) return;
+    if (f.t === 'c') i.checked = false;
+    else if (f.t === 'n' && (!f.p || !KEEP_PT.includes(f.p))) { i.value = ''; if (f.p) i.dataset.dirty = '1'; }
   });
   compute(c, el);
 }
@@ -2564,7 +2575,7 @@ function resetCard(c, el) {
   el.replaceWith(nu);
   mount(nu);
 }
-/* Sayfa düzeyi: aynı sayfadaki (ya da aynı arama sonucundaki) bütün kartların ölçümleri; hasta paneli korunur */
+/* Modül düzeyi: aynı modüldeki (ya da aynı arama sonucundaki) bütün kartların ölçümleri; hasta paneli değişmez */
 function clearPage(from) {
   const box = (from && from.closest('.grid')) || $('#main');
   $$('.card', box).forEach(el => { const c = BY[el.dataset.id]; if (c) clearCard(c, el); });
