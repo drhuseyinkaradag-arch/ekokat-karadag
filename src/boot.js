@@ -13,6 +13,26 @@ function resetPatient(blank) {
   $$('#main .lk input').forEach(i => { delete i.dataset.dirty; });
   refreshLinked();
 }
+/* Kart düzeyi: örnek ölçümleri boşalt (sayı alanları boş, işaret kutuları kapalı; seçim listeleri ve hasta panelinden gelen alanlar kalır) */
+function clearCard(c, el) {
+  c.f.forEach(f => {
+    if (f.t === 'c') { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.checked = false; }
+    else if (f.t === 'n' && !f.p) { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.value = ''; }
+  });
+  compute(c, el);
+}
+function resetCard(c, el) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = cardHTML(c, el.dataset.px || '');
+  const nu = tmp.firstElementChild;
+  el.replaceWith(nu);
+  mount(nu);
+}
+/* Sayfa düzeyi: aynı sayfadaki (ya da aynı arama sonucundaki) bütün kartların ölçümleri; hasta paneli korunur */
+function clearPage(from) {
+  const box = (from && from.closest('.grid')) || $('#main');
+  $$('.card', box).forEach(el => { const c = BY[el.dataset.id]; if (c) clearCard(c, el); });
+}
 function flash(el) {
   if (!el) return;
   el.classList.remove('hl');
@@ -80,22 +100,11 @@ function start() {
       if (!c) return;
       if (b.dataset.act === 'copy') doCopy(b, copyText(c, el));
       if (b.dataset.act === 'clear') {
-        /* Örnek ölçümleri boşalt: sayı alanları boş, işaret kutuları kapalı; seçim listeleri ve hasta panelinden gelen alanlar kalır */
-        c.f.forEach(f => {
-          if (f.t === 'c') { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.checked = false; }
-          else if (f.t === 'n' && !f.p) { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.value = ''; }
-        });
-        compute(c, el);
+        clearPage(el);
         const first = el.querySelector('.fld:not(.lk):not([hidden]) input[inputmode]');
         if (first) first.focus({ preventScroll: true });
       }
-      if (b.dataset.act === 'reset') {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = cardHTML(c, el.dataset.px || '');
-        const nu = tmp.firstElementChild;
-        el.replaceWith(nu);
-        mount(nu);
-      }
+      if (b.dataset.act === 'reset') resetCard(c, el);
     });
   }
   /* Arama */
