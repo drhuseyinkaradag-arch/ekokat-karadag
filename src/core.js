@@ -114,7 +114,7 @@ function cardHTML(c, px, pre) {
   ${c.fig ? `<div class="fig ${c.fig}"><svg role="img" aria-label="${strip(c.t)}"></svg></div>` : ''}
   <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false">${c.f.map(f => fieldHTML(c, f, px, hid(f))).join('')}</form><div class="ro" aria-live="polite">${pre ? renderRes(res) : ''}</div></div>
   <div class="rb">${pre ? (res.below || '') : ''}</div>
-  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
+  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Örnek ölçümleri siler; hasta panelinden gelen alanlar korunur', 'Clears the example measurements; fields from the patient panel are kept')}">${L('Temizle', 'Clear')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
 </article>`;
 }
 function readVals(c, el) {

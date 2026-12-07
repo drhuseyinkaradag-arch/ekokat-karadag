@@ -761,7 +761,7 @@ function cardHTML(c, px, pre) {
   ${c.fig ? `<div class="fig ${c.fig}"><svg role="img" aria-label="${strip(c.t)}"></svg></div>` : ''}
   <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false">${c.f.map(f => fieldHTML(c, f, px, hid(f))).join('')}</form><div class="ro" aria-live="polite">${pre ? renderRes(res) : ''}</div></div>
   <div class="rb">${pre ? (res.below || '') : ''}</div>
-  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
+  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Örnek ölçümleri siler; hasta panelinden gelen alanlar korunur', 'Clears the example measurements; fields from the patient panel are kept')}">${L('Temizle', 'Clear')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
 </article>`;
 }
 function readVals(c, el) {
@@ -2615,6 +2615,16 @@ function start() {
       const el = b.closest('.card'), c = el && BY[el.dataset.id];
       if (!c) return;
       if (b.dataset.act === 'copy') doCopy(b, copyText(c, el));
+      if (b.dataset.act === 'clear') {
+        /* Örnek ölçümleri boşalt: sayı alanları boş, işaret kutuları kapalı; seçim listeleri ve hasta panelinden gelen alanlar kalır */
+        c.f.forEach(f => {
+          if (f.t === 'c') { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.checked = false; }
+          else if (f.t === 'n' && !f.p) { const i = el.querySelector('input[name="' + f.k + '"]'); if (i) i.value = ''; }
+        });
+        compute(c, el);
+        const first = el.querySelector('.fld:not(.lk):not([hidden]) input[inputmode]');
+        if (first) first.focus({ preventScroll: true });
+      }
       if (b.dataset.act === 'reset') {
         const tmp = document.createElement('div');
         tmp.innerHTML = cardHTML(c, el.dataset.px || '');
