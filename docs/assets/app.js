@@ -67,6 +67,20 @@
   K.phnZ = (key, x, bsa) => { const p = K.PHN[key]; return (x * p.f / Math.pow(bsa, p.a) - p.m) / p.s; };
   K.phnAt = (key, z, bsa) => { const p = K.PHN[key]; return (p.m + z * p.s) * Math.pow(bsa, p.a) / p.f; };
 
+  /* ---------------- Detroit z-skorları (Pettersen 2008, Tablo 2) ----------------
+     ln(ŷ, cm) = b0 + b1·VYA + b2·VYA² + b3·VYA³ ; z = (ln(ölçüm, cm) − ln ŷ) / √MSE. Anahtarlar PHN panel anahtarlarıyla eşlenir.
+     Katsayılar iki bağımsız açık kaynak uygulamayla (Echo-Z, Clinica) çapraz kontrol edildi. */
+  K.DET = {
+    MVLAT: [-0.271, 2.446, -1.700, 0.425, 0.022], TVLAT: [-0.164, 2.341, -1.596, 0.387, 0.036],
+    ANN: [-0.874, 2.708, -1.841, 0.452, 0.010], ROOT: [-0.500, 2.537, -1.707, 0.420, 0.012], STJ: [-0.759, 2.643, -1.797, 0.442, 0.018],
+    ARCHPROX: [-0.790, 3.020, -2.484, 0.712, 0.023], ARCHDIST: [-0.976, 2.469, -1.746, 0.445, 0.026], ISTH: [-1.072, 2.539, -1.627, 0.368, 0.027],
+    PVSAX: [-0.761, 2.774, -1.808, 0.436, 0.023], MPA: [-0.707, 2.746, -1.807, 0.424, 0.024], RPA: [-1.360, 3.394, -2.508, 0.660, 0.027], LPA: [-1.348, 2.884, -1.954, 0.466, 0.028],
+    LVEDD: [0.105, 2.859, -2.119, 0.552, 0.010], LVST: [-1.242, 1.272, -0.762, 0.208, 0.046], LVPWT: [-1.586, 1.849, -1.188, 0.313, 0.037]
+  };
+  const detLn = (c, b) => c[0] + c[1] * b + c[2] * b * b + c[3] * b * b * b;
+  K.detZ = (key, mm, bsa) => { const c = K.DET[key]; return c && mm > 0 ? (Math.log(mm / 10) - detLn(c, bsa)) / Math.sqrt(c[4]) : null; };
+  K.detAt = (key, z, bsa) => { const c = K.DET[key]; return c ? 10 * Math.exp(detLn(c, bsa) + z * Math.sqrt(c[4])) : null; };
+
   /* ---------------- Boston koroner z (McCrindle 2007), cm ---------------- */
   K.BOS = {
     LMCA: [0.31747, 0.36008, -0.02887, 0.03040, 0.01514],
@@ -939,6 +953,7 @@ const REFS = {
   rudski10: ['Rudski LG, Lai WW, Afilalo J, et al. Guidelines for the echocardiographic assessment of the right heart in adults. J Am Soc Echocardiogr. 2010;23(7):685-713.', '10.1016/j.echo.2010.05.010', L('ASE 2010 sağ kalp', 'ASE 2010 right heart'), 'e'],
   lopez10: ['Lopez L, Colan SD, Frommelt PC, et al. Recommendations for quantification methods during the performance of a pediatric echocardiogram. J Am Soc Echocardiogr. 2010;23(5):465-95.', '10.1016/j.echo.2010.03.019', L('ASE 2010 pediatrik', 'ASE 2010 paediatric'), 'e'],
   nagueh16: ['Nagueh SF, Smiseth OA, Appleton CP, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography: an update from the ASE and EACVI. J Am Soc Echocardiogr. 2016;29(4):277-314.', '10.1016/j.echo.2016.01.011', 'ASE/EACVI 2016', 'e'],
+  pettersen08: ['Pettersen MD, Du W, Skeens ME, Humes RA. Regression equations for calculation of z scores of cardiac structures in a large cohort of healthy infants, children, and adolescents: an echocardiographic study. J Am Soc Echocardiogr. 2008;21(8):922-34.', '10.1016/j.echo.2008.02.006', 'Pettersen 2008', 'n'],
   lopez17: ['Lopez L, Colan S, Stylianou M, et al. Relationship of echocardiographic z scores adjusted for body surface area to age, sex, race, and ethnicity: the Pediatric Heart Network Normal Echocardiogram Database. Circ Cardiovasc Imaging. 2017;10(11):e006979.', '10.1161/CIRCIMAGING.117.006979', 'PHN 2017', 'n'],
   devereux12: ['Devereux RB, de Simone G, Arnett DK, et al. Normal limits in relation to age, body size and gender of two-dimensional echocardiographic aortic root dimensions in persons ≥15 years of age. Am J Cardiol. 2012;110(8):1189-94.', '10.1016/j.amjcard.2012.05.063', 'Devereux 2012', 'n'],
   mccrindle07: ['McCrindle BW, Li JS, Minich LL, et al. Coronary artery involvement in children with Kawasaki disease: risk factors from analysis of serial normalized measurements. Circulation. 2007;116(2):174-9.', '10.1161/CIRCULATIONAHA.107.690875', L('Boston koroner', 'Boston coronary'), 'n'],
@@ -1623,23 +1638,31 @@ const YES = L('Evet', 'Yes'), NO = L('Hayır', 'No');
 
 def({
   id: 'phn', g: 'zskor', wide: true, cols: 2,
-  t: L('Yapı z-skorları (Pediatric Heart Network, 2017)', 'Structure z-scores (Pediatric Heart Network, 2017)'),
-  d: L('z = (ölçüm / VYA^α − ortalama) / SD; VYA Haycock. 3215 sağlıklı çocuktan (0–18 yaş) türetilmiş; boş bırakılan yapı atlanır.', 'z = (measurement / BSA^α − mean) / SD; BSA by Haycock. Derived from 3215 healthy children (0–18 y); structures left blank are skipped.'),
-  kw: 'z skor phn lopez anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score annulus root arch isthmus pulmonary artery tricuspid',
-  r: ['lopez17', 'lopez10'],
-  f: [N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
+  t: L('Yapı z-skorları: pediatrik referans seçimi', 'Structure z-scores: choice of paediatric reference'),
+  d: L('PHN (Lopez 2017, 3215 çocuk) ya da Detroit (Pettersen 2008, 782 çocuk) referansı; VYA Haycock. Boş bırakılan yapı atlanır.', 'PHN (Lopez 2017, 3215 children) or Detroit (Pettersen 2008, 782 children) reference; BSA by Haycock. Structures left blank are skipped.'),
+  kw: 'z skor referans detroit pettersen phn lopez anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score annulus root arch isthmus pulmonary artery tricuspid',
+  r: ['lopez17', 'pettersen08', 'lopez10'],
+  f: [S('ref', L('Referans', 'Reference'), [['phn', 'PHN 2017'], ['det', 'Detroit 2008']]), N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
   run(v, D) {
     if (!isN(v.bsa)) return { empty: L('Boy ve kilo girin.', 'Enter height and weight.') };
-    const rows = PHN_PANEL.filter(p => isN(v[p[0]])).map(p => {
-      const k = p[0], z = K.phnZ(k, v[k], v.bsa), lo = K.phnAt(k, -2, v.bsa), hi = K.phnAt(k, 2, v.bsa), g = zG(z);
+    const det = v.ref === 'det';
+    const has = k => !det || !!K.DET[k];
+    const zf = (k, x) => det ? K.detZ(k, x, v.bsa) : K.phnZ(k, x, v.bsa), at = (k, z) => det ? K.detAt(k, z, v.bsa) : K.phnAt(k, z, v.bsa);
+    const miss = PHN_PANEL.filter(p => isN(v[p[0]]) && !has(p[0])).map(p => K.PHN[p[0]].l);
+    const rows = PHN_PANEL.filter(p => isN(v[p[0]]) && has(p[0])).map(p => {
+      const k = p[0], z0 = zf(k, v[k]), z = Math.abs(z0) < 0.005 ? 0 : z0, lo = at(k, -2), hi = at(k, 2), g = zG(z);
       return { k, l: K.PHN[k].l, x: v[k], z, lo, hi, g };
     });
     if (!rows.length) return {};
     const html = `<div class="zs"><div class="zh"><span></span><span class="za"><i style="left:${zPos(-2)}%">−2</i><i style="left:${zPos(0)}%">0</i><i style="left:${zPos(2)}%">+2</i><i style="left:${zPos(4)}%">+4</i><i style="left:${zPos(6)}%">+6</i></span><span>z</span><span>${L('Normal (±2)', 'Normal (±2)')}</span></div>${rows.map(r => `<div class="zr"><span class="zl">${r.l}<small> ${fmt(r.x, 0)} mm</small></span><span class="zt"><b class="band" style="left:${zPos(-2)}%;width:${zPos(2) - zPos(-2)}%"></b><b class="dot ${r.g.f}" style="left:${zPos(r.z)}%"></b></span><span class="zv ${r.g.f}">${fmt(r.z, 1)}</span><span class="zn">${fmt(r.lo, 0)}–${fmt(r.hi, 0)}</span></div>`).join('')}</div>`;
     const ab = rows.filter(r => Math.abs(r.z) >= 2);
     const out = [T(L('Anormal yapı (|z| ≥2)', 'Abnormal structures (|z| ≥2)'), ab.length ? ab.map(r => r.l + ' ' + fmt(r.z, 1)).join('; ') : L('Yok', 'None'), ab.length ? GR(ab.length + L(' yapı', ab.length === 1 ? ' structure' : ' structures'), 'hi') : GR(L('Hepsi normal', 'All normal'), 'ok'))];
-    const warn = isN(D.age) && D.age >= 19 ? [L('PHN verisi 0–18 yaş içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'PHN data cover 0–18 years; in adults use the Devereux z-score for the aortic root.')] : [];
-    return { out, html, warn, copy: rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2)) };
+    const warn = [];
+    if (miss.length) warn.push(L('Detroit referansında bulunmayan, atlanan yapılar: ', 'Not in the Detroit reference, skipped: ') + miss.join(', '));
+    if (det && v.bsa > 2) warn.push(L('Detroit denklemleri VYA ≤2,0 m² için güvenilirdir.', 'The Detroit equations are reliable for BSA ≤2.0 m².'));
+    if (isN(D.age) && D.age >= 19) warn.push(L('PHN verisi 0–18 yaş içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'PHN data cover 0–18 years; in adults use the Devereux z-score for the aortic root.'));
+    out.unshift(T(L('Referans', 'Reference'), det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)'));
+    return { out, html, warn, copy: [(det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)')].concat(rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2))) };
   }
 });
 
@@ -2344,18 +2367,21 @@ def({
   r: ['seese24', 'seese22', 'hazekamp18', 'murtuza25', 'yeh07', 'jacobs21', 'sts20'],
   f: [
     S('dx', L('Tanı', 'Diagnosis'), [['tga', 'TGA-VSD-LVOTO'], ['dorv', L('DORV, TGA tipi', 'DORV, TGA type')], ['cc', 'ccTGA-VSD-LVOTO']], { wide: true }),
-    N('pa', L('Pulmoner anulus', 'Pulmonary annulus'), 'mm', { v: 7 }), N('ao', L('Aort anulusu', 'Aortic annulus'), 'mm', { v: 9 }), N('vsdD', L('VSD çapı', 'VSD diameter'), 'mm', { v: 7 }),
+    N('pa', L('Pulmoner anulus', 'Pulmonary annulus'), 'mm', { v: 7 }), N('ao', L('Aort anulusu', 'Aortic annulus'), 'mm', { v: 9 }), N('vsdD', L('VSD çapı', 'VSD diameter'), 'mm', { v: 10, hn: L('Aort anulusundan küçükse restriktif sayılır', 'Counted as restrictive if smaller than the aortic annulus') }),
+    S('vsdr', L('VSD restriksiyonu', 'VSD restriction'), [['auto', L('Çapa göre', 'By diameter')], ['r', L('Restriktif', 'Restrictive')], ['nr', L('Restriktif değil', 'Non-restrictive')]]),
     S('rel', L('Büyük arter ilişkisi', 'Great-artery relationship'), [['ap', L('Ön-arka', 'Anteroposterior')], ['sbs', L('Yan yana', 'Side by side')]]),
     C('remote', L('Uzak (remote) VSD', 'Remote VSD'), { v: true }), C('rvh', L('RV hipoplazisi', 'RV hypoplasia')),
     Hd(L('Ek riskler', 'Additional risks')), C('coro', L('Anormal koroner düzen', 'Abnormal coronary pattern')), C('strad', L('AV kapak straddling', 'AV valve straddling')), C('multi', L('Çoklu VSD', 'Multiple VSDs'))
   ],
   run(v) {
-    const restr = K.all(v.vsdD, v.ao) ? v.vsdD < v.ao : null;
+    const byD = K.all(v.vsdD, v.ao) ? v.vsdD < v.ao : null;
+    const restr = v.vsdr === 'r' ? true : v.vsdr === 'nr' ? false : byD;
+    const rBasis = v.vsdr === 'r' || v.vsdr === 'nr' ? L('elle seçildi', 'set manually') : byD === null ? '' : fmt(v.vsdD, 1) + (byD ? ' < ' : ' ≥ ') + fmt(v.ao, 1) + ' mm';
     const F = [
       [L('Pulmoner anulus >5 mm', 'Pulmonary annulus >5 mm'), isN(v.pa) ? v.pa > 5 : null],
       [L('Ön-arka büyük arter ilişkisi', 'Anteroposterior great arteries'), v.rel === 'ap'],
       [L('Uzak VSD', 'Remote VSD'), !!v.remote],
-      [L('Restriktif VSD (çap < aort anulusu)', 'Restrictive VSD (diameter < aortic annulus)'), restr],
+      [L('Restriktif VSD', 'Restrictive VSD'), restr],
       [L('RV hipoplazisi', 'RV hypoplasia'), !!v.rvh]
     ];
     const n = F.filter(f => f[1] === true).length;
@@ -2363,7 +2389,7 @@ def({
     const head = { nik: GR(L('Anatomi aort kök translokasyonu (Nikaidoh) lehine', 'Anatomy favours aortic root translocation (Nikaidoh)'), 'mid'), ras: GR(L('Anatomi Rastelli / REV ile uyumlu', 'Anatomy compatible with Rastelli / REV'), 'ok'), mix: GR(L('Karma anatomi: bireysel değerlendirme', 'Mixed anatomy: individual assessment'), 'mid') }[lean];
     const out = [R(L('Nikaidoh lehine anatomik etken', 'Anatomical factors favouring Nikaidoh'), n + ' / 5', '', 0, head),
       R(L('Pulmoner / aort anulus oranı', 'Pulmonary / aortic annulus ratio'), K.all(v.pa, v.ao) && v.ao > 0 ? v.pa / v.ao : null, '', 2),
-      T(L('VSD', 'VSD'), restr === null ? '—' : restr ? L('Restriktif', 'Restrictive') : L('Restriktif değil', 'Non-restrictive'))];
+      T(L('VSD', 'VSD'), restr === null ? L('VSD çapını ve aort anulusunu girin', 'Enter VSD diameter and aortic annulus') : (restr ? L('Restriktif', 'Restrictive') : L('Restriktif değil', 'Non-restrictive')) + (rBasis ? ' (' + rBasis + ')' : ''))];
     const ops = v.dx === 'cc' ? ['ras', 'nik', 'dswr', 'dsw'] : v.dx === 'dorv' ? ['ras', 'rev', 'nik', 'ivt'] : ['ras', 'rev', 'nik', 'asov'];
     const stsMort = { ras: '3,1% (n=165)', nik: '4,4% (n=119)', rev: '11,1% (n=9)' };
     const tbl = `<p class="sub">${L('Seçeneklerin işlem riski', 'Procedural risk of the options')}</p><div class="fd dec">` + ops.map(id => { const s = statRow(id); return `<div class="fr"><span class="cl">${s[3]}</span><span class="ft">${s[1]}<small> · STAT 2020 ${L('skor', 'score')} ${fmt(s[2], 1)}, ${L('kategori', 'category')} ${s[3]} (${statTxt(s[3])})${stsMort[id] ? ' · STS 2010–2019 ' + L('operatif mortalite', 'operative mortality') + ' ' + (EN ? stsMort[id].replace(',', '.') : stsMort[id]) : ''}</small></span></div>`; }).join('') + '</div>';

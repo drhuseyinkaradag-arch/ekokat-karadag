@@ -67,6 +67,20 @@
   K.phnZ = (key, x, bsa) => { const p = K.PHN[key]; return (x * p.f / Math.pow(bsa, p.a) - p.m) / p.s; };
   K.phnAt = (key, z, bsa) => { const p = K.PHN[key]; return (p.m + z * p.s) * Math.pow(bsa, p.a) / p.f; };
 
+  /* ---------------- Detroit z-skorları (Pettersen 2008, Tablo 2) ----------------
+     ln(ŷ, cm) = b0 + b1·VYA + b2·VYA² + b3·VYA³ ; z = (ln(ölçüm, cm) − ln ŷ) / √MSE. Anahtarlar PHN panel anahtarlarıyla eşlenir.
+     Katsayılar iki bağımsız açık kaynak uygulamayla (Echo-Z, Clinica) çapraz kontrol edildi. */
+  K.DET = {
+    MVLAT: [-0.271, 2.446, -1.700, 0.425, 0.022], TVLAT: [-0.164, 2.341, -1.596, 0.387, 0.036],
+    ANN: [-0.874, 2.708, -1.841, 0.452, 0.010], ROOT: [-0.500, 2.537, -1.707, 0.420, 0.012], STJ: [-0.759, 2.643, -1.797, 0.442, 0.018],
+    ARCHPROX: [-0.790, 3.020, -2.484, 0.712, 0.023], ARCHDIST: [-0.976, 2.469, -1.746, 0.445, 0.026], ISTH: [-1.072, 2.539, -1.627, 0.368, 0.027],
+    PVSAX: [-0.761, 2.774, -1.808, 0.436, 0.023], MPA: [-0.707, 2.746, -1.807, 0.424, 0.024], RPA: [-1.360, 3.394, -2.508, 0.660, 0.027], LPA: [-1.348, 2.884, -1.954, 0.466, 0.028],
+    LVEDD: [0.105, 2.859, -2.119, 0.552, 0.010], LVST: [-1.242, 1.272, -0.762, 0.208, 0.046], LVPWT: [-1.586, 1.849, -1.188, 0.313, 0.037]
+  };
+  const detLn = (c, b) => c[0] + c[1] * b + c[2] * b * b + c[3] * b * b * b;
+  K.detZ = (key, mm, bsa) => { const c = K.DET[key]; return c && mm > 0 ? (Math.log(mm / 10) - detLn(c, bsa)) / Math.sqrt(c[4]) : null; };
+  K.detAt = (key, z, bsa) => { const c = K.DET[key]; return c ? 10 * Math.exp(detLn(c, bsa) + z * Math.sqrt(c[4])) : null; };
+
   /* ---------------- Boston koroner z (McCrindle 2007), cm ---------------- */
   K.BOS = {
     LMCA: [0.31747, 0.36008, -0.02887, 0.03040, 0.01514],

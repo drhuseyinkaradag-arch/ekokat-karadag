@@ -54,6 +54,11 @@ is('PASCAL 7 + yok', K.pascal(7, false), 'possible');
 is('Ark: 3 kg, prox 3,5 mm, asc 8 mm', K.arch({ w: 3, asc: 8, prox: 3.5, dist: 3, isth: 2.8 }).n, 5);
 is('RVB elverişli', K.rvb({ tv: 9, mv: 12, tvz: -1.5, rva: 7, morph: 'tri' }).verdict, 'bvr');
 is('RVB RVDCC', K.rvb({ tv: 9, mv: 12, rvdcc: true }).verdict, 'uvr');
+// Detroit (Pettersen 2008): ortalamada z = 0, geri dönüşüm tutarlı; PHN ile benzer düzey
+near('Detroit LVEDD ort. VYA 1,0', K.detAt('LVEDD', 0, 1.0), 40.4, 0.1);
+near('Detroit z geri dönüşüm', K.detZ('ROOT', K.detAt('ROOT', 2, 0.5), 0.5), 2, 1e-9);
+near('Detroit kök ≈ PHN kök (VYA 0,5)', K.detAt('ROOT', 0, 0.5), K.phnAt('ROOT', 0, 0.5), 0.5);
+
 // Aort — Marfan örneği
 const ao = K.aorta({ dx: 'marfan', root: 46, asc: 34, prev: 42, months: 12, age: 17, sex: 'M', h: 182, bsa: bH, rf: {} });
 is('Marfan büyüme hızı', Math.round(ao.m.growth), 4);

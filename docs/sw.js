@@ -1,6 +1,6 @@
 /* EkoKat — servis çalışanı: siteyi önbelleğe alır, internetsiz açılmasını sağlar.
    Sürüm her derlemede içerikten üretilir; yeni sürüm kurulunca eski önbellek silinir. */
-const CACHE = 'ekokat-2b033cb204d4';
+const CACHE = 'ekokat-9a8448718862';
 const PRECACHE = [
  "./",
  "aort/",

@@ -201,18 +201,21 @@ def({
   r: ['seese24', 'seese22', 'hazekamp18', 'murtuza25', 'yeh07', 'jacobs21', 'sts20'],
   f: [
     S('dx', L('Tanı', 'Diagnosis'), [['tga', 'TGA-VSD-LVOTO'], ['dorv', L('DORV, TGA tipi', 'DORV, TGA type')], ['cc', 'ccTGA-VSD-LVOTO']], { wide: true }),
-    N('pa', L('Pulmoner anulus', 'Pulmonary annulus'), 'mm', { v: 7 }), N('ao', L('Aort anulusu', 'Aortic annulus'), 'mm', { v: 9 }), N('vsdD', L('VSD çapı', 'VSD diameter'), 'mm', { v: 7 }),
+    N('pa', L('Pulmoner anulus', 'Pulmonary annulus'), 'mm', { v: 7 }), N('ao', L('Aort anulusu', 'Aortic annulus'), 'mm', { v: 9 }), N('vsdD', L('VSD çapı', 'VSD diameter'), 'mm', { v: 10, hn: L('Aort anulusundan küçükse restriktif sayılır', 'Counted as restrictive if smaller than the aortic annulus') }),
+    S('vsdr', L('VSD restriksiyonu', 'VSD restriction'), [['auto', L('Çapa göre', 'By diameter')], ['r', L('Restriktif', 'Restrictive')], ['nr', L('Restriktif değil', 'Non-restrictive')]]),
     S('rel', L('Büyük arter ilişkisi', 'Great-artery relationship'), [['ap', L('Ön-arka', 'Anteroposterior')], ['sbs', L('Yan yana', 'Side by side')]]),
     C('remote', L('Uzak (remote) VSD', 'Remote VSD'), { v: true }), C('rvh', L('RV hipoplazisi', 'RV hypoplasia')),
     Hd(L('Ek riskler', 'Additional risks')), C('coro', L('Anormal koroner düzen', 'Abnormal coronary pattern')), C('strad', L('AV kapak straddling', 'AV valve straddling')), C('multi', L('Çoklu VSD', 'Multiple VSDs'))
   ],
   run(v) {
-    const restr = K.all(v.vsdD, v.ao) ? v.vsdD < v.ao : null;
+    const byD = K.all(v.vsdD, v.ao) ? v.vsdD < v.ao : null;
+    const restr = v.vsdr === 'r' ? true : v.vsdr === 'nr' ? false : byD;
+    const rBasis = v.vsdr === 'r' || v.vsdr === 'nr' ? L('elle seçildi', 'set manually') : byD === null ? '' : fmt(v.vsdD, 1) + (byD ? ' < ' : ' ≥ ') + fmt(v.ao, 1) + ' mm';
     const F = [
       [L('Pulmoner anulus >5 mm', 'Pulmonary annulus >5 mm'), isN(v.pa) ? v.pa > 5 : null],
       [L('Ön-arka büyük arter ilişkisi', 'Anteroposterior great arteries'), v.rel === 'ap'],
       [L('Uzak VSD', 'Remote VSD'), !!v.remote],
-      [L('Restriktif VSD (çap < aort anulusu)', 'Restrictive VSD (diameter < aortic annulus)'), restr],
+      [L('Restriktif VSD', 'Restrictive VSD'), restr],
       [L('RV hipoplazisi', 'RV hypoplasia'), !!v.rvh]
     ];
     const n = F.filter(f => f[1] === true).length;
@@ -220,7 +223,7 @@ def({
     const head = { nik: GR(L('Anatomi aort kök translokasyonu (Nikaidoh) lehine', 'Anatomy favours aortic root translocation (Nikaidoh)'), 'mid'), ras: GR(L('Anatomi Rastelli / REV ile uyumlu', 'Anatomy compatible with Rastelli / REV'), 'ok'), mix: GR(L('Karma anatomi: bireysel değerlendirme', 'Mixed anatomy: individual assessment'), 'mid') }[lean];
     const out = [R(L('Nikaidoh lehine anatomik etken', 'Anatomical factors favouring Nikaidoh'), n + ' / 5', '', 0, head),
       R(L('Pulmoner / aort anulus oranı', 'Pulmonary / aortic annulus ratio'), K.all(v.pa, v.ao) && v.ao > 0 ? v.pa / v.ao : null, '', 2),
-      T(L('VSD', 'VSD'), restr === null ? '—' : restr ? L('Restriktif', 'Restrictive') : L('Restriktif değil', 'Non-restrictive'))];
+      T(L('VSD', 'VSD'), restr === null ? L('VSD çapını ve aort anulusunu girin', 'Enter VSD diameter and aortic annulus') : (restr ? L('Restriktif', 'Restrictive') : L('Restriktif değil', 'Non-restrictive')) + (rBasis ? ' (' + rBasis + ')' : ''))];
     const ops = v.dx === 'cc' ? ['ras', 'nik', 'dswr', 'dsw'] : v.dx === 'dorv' ? ['ras', 'rev', 'nik', 'ivt'] : ['ras', 'rev', 'nik', 'asov'];
     const stsMort = { ras: '3,1% (n=165)', nik: '4,4% (n=119)', rev: '11,1% (n=9)' };
     const tbl = `<p class="sub">${L('Seçeneklerin işlem riski', 'Procedural risk of the options')}</p><div class="fd dec">` + ops.map(id => { const s = statRow(id); return `<div class="fr"><span class="cl">${s[3]}</span><span class="ft">${s[1]}<small> · STAT 2020 ${L('skor', 'score')} ${fmt(s[2], 1)}, ${L('kategori', 'category')} ${s[3]} (${statTxt(s[3])})${stsMort[id] ? ' · STS 2010–2019 ' + L('operatif mortalite', 'operative mortality') + ' ' + (EN ? stsMort[id].replace(',', '.') : stsMort[id]) : ''}</small></span></div>`; }).join('') + '</div>';
