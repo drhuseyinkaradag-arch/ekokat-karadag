@@ -4,7 +4,7 @@ Konjenital ağırlıklı ekokardiyografi ve kalp kateterizasyonu hesaplayıcıla
 
 **Site:** https://drhuseyinkaradag-arch.github.io/ekokat-karadag/ · **English:** https://drhuseyinkaradag-arch.github.io/ekokat-karadag/en/
 
-60 hesaplayıcı, 11 modül: hastaya özel aort cerrahi eşiği (ACC/AHA 2022, ESC 2024, ESC ACHD 2020), oksimetri şemalı Fick hemodinamisi ve şant hesapları, PH sınıflaması (ESC/ERS 2022, 7. WSPH 2024), girişim planlama, opere Fallot'ta PVR endikasyonu, PHN 2017 z-skorları, Kawasaki koroner sınıflaması, kapak darlık ve yetersizlikleri, ventrikül fonksiyonu ve basınç tahmini. Tüm kaynaklar Vancouver biçiminde ve DOI bağlantılıdır.
+60 hesaplayıcı, 11 modül: hastaya özel aort cerrahi eşiği (ACC/AHA 2022, ESC 2024, ESC ACHD 2020), oksimetri şemalı Fick hemodinamisi ve şant hesapları, PH sınıflaması (ESC/ERS 2022, 7. WSPH 2024), girişim planlama, opere Fallot'ta PVR endikasyonu, PHN 2017 z-skorları, Kawasaki koroner sınıflaması, kapak darlık ve yetersizlikleri, ventrikül fonksiyonu ve basınç tahmini. Tüm kaynaklar Vancouver biçiminde ve DOI bağlantılıdır. Her kartta **Rapor oluştur** düğmesi hasta bilgileri, girilen değerler, sonuçlar, kılavuz ölçütleri ve kaynaklarla yazdırılabilir bir rapor açar; tarayıcının yazdırma penceresinden PDF olarak kaydedilir. **Modülü temizle** o modüldeki bütün kartların örnek ölçümlerini siler; yaş, cinsiyet, boy, kilo ve VYA korunur.
 
 > Klinik karar destek ve eğitim amaçlıdır; tıbbi cihaz değildir. Tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir.
 

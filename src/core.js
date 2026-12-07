@@ -114,7 +114,7 @@ function cardHTML(c, px, pre) {
   ${c.fig ? `<div class="fig ${c.fig}"><svg role="img" aria-label="${strip(c.t)}"></svg></div>` : ''}
   <div class="cb"><form class="fi" autocomplete="off" onsubmit="return false">${c.f.map(f => fieldHTML(c, f, px, hid(f))).join('')}</form><div class="ro" aria-live="polite">${pre ? renderRes(res) : ''}</div></div>
   <div class="rb">${pre ? (res.below || '') : ''}</div>
-  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="copy">${L('Kopyala', 'Copy')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Bu modüldeki bütün kartların ölçümlerini siler; yaş, cinsiyet, boy, kilo ve VYA korunur', 'Clears the measurements in every card of this module; age, sex, height, weight and BSA are kept')}">${L('Modülü temizle', 'Clear module')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
+  <footer class="cf"><p class="refs">${(c.r || []).map(refChip).join('')}</p><div class="acts"><button type="button" class="btn" data-act="report" title="${L('Girdiler, sonuçlar, kılavuz ölçütleri ve kaynaklarla yazdırılabilir rapor; PDF olarak kaydedilebilir', 'Printable report with inputs, results, guideline criteria and references; can be saved as PDF')}">${L('Rapor oluştur', 'Create report')}</button><button type="button" class="btn gh" data-act="clear" title="${L('Bu modüldeki bütün kartların ölçümlerini siler; yaş, cinsiyet, boy, kilo ve VYA korunur', 'Clears the measurements in every card of this module; age, sex, height, weight and BSA are kept')}">${L('Modülü temizle', 'Clear module')}</button><button type="button" class="btn gh" data-act="reset">${L('Örneğe dön', 'Reset example')}</button></div></footer>
 </article>`;
 }
 function readVals(c, el) {
@@ -321,4 +321,116 @@ function refreshLinked() {
   });
   const chip = $('#chip');
   if (chip) chip.innerHTML = chipHTML();
+}
+
+/* ---------- Rapor (PDF) ----------
+   Kartın (ya da modüldeki bütün kartların) girdi, sonuç, kılavuz ölçütleri, notlar ve kaynaklarını yazdırılabilir
+   bir rapor sayfasında toplar. PDF'e tarayıcının "PDF olarak kaydet" seçeneğiyle dönüşür; hiçbir veri sunucuya gitmez. */
+const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const DEC_GROUPS = ['konjenital', 'rn', 'biv', 'aort', 'girisim'];
+const isDecision = (c, res) => DEC_GROUPS.includes(c.g[0]) || /class="fd/.test((res && (res.below || res.html)) || '');
+function reportInputs(c, el, dec) {
+  const rows = [];
+  c.f.forEach(f => {
+    const w = el.querySelector('#w-' + (el.dataset.px || '') + c.id + '-' + f.k);
+    if (w && w.hidden) return;
+    if (f.t === 'h') { rows.push({ h: f.l }); return; }
+    if (f.t === 'c') {
+      const i = el.querySelector('input[name="' + f.k + '"]'), on = !!(i && i.checked);
+      if (on || dec) rows.push({ l: f.l, v: on ? L('Var', 'Yes') : L('Yok', 'No'), on });
+      return;
+    }
+    if (f.t === 's') {
+      const i = el.querySelector('[name="' + f.k + '"]:checked') || el.querySelector('select[name="' + f.k + '"]');
+      const o = i ? f.o.find(x => String(x[0]) === i.value) : null;
+      rows.push({ l: f.l, v: o ? strip(o[1]) : '—' });
+      return;
+    }
+    const i = el.querySelector('input[name="' + f.k + '"]'), raw = i ? i.value.trim() : '';
+    if (raw !== '') rows.push({ l: f.l, v: raw + (f.u ? ' ' + f.u : ''), pt: !!f.p });
+  });
+  /* Altında satır kalmayan ara başlıkları at */
+  return rows.filter((r, k) => !r.h || (rows[k + 1] && !rows[k + 1].h));
+}
+function reportPatient() {
+  const D = derive(), rows = [];
+  if (isN(P.age) || isN(P.ageM)) rows.push([L('Yaş', 'Age'), (isN(P.age) ? fmt(P.age, 0) + L(' yıl', ' y') : '') + (isN(P.ageM) && P.ageM ? ' ' + fmt(P.ageM, 0) + L(' ay', ' mo') : '') + (isN(D.age) ? ' (' + (D.ped ? L('pediatrik', 'paediatric') : L('erişkin', 'adult')) + ')' : '')]);
+  rows.push([L('Cinsiyet', 'Sex'), D.sex === 'F' ? L('Kadın / kız', 'Female') : L('Erkek', 'Male')]);
+  if (isN(P.h)) rows.push([L('Boy', 'Height'), fmt(P.h, 0) + ' cm']);
+  if (isN(P.w)) rows.push([L('Kilo', 'Weight'), fmt(P.w, 1) + ' kg']);
+  if (isN(D.bsa)) rows.push([L('VYA', 'BSA'), fmt(D.bsa, 2) + ' m² (' + BSA_LBL[D.method] + ')']);
+  if (isN(D.bmi)) rows.push(['BMI', fmt(D.bmi, 1) + ' kg/m²']);
+  if (isN(P.hr)) rows.push([L('Nabız', 'Heart rate'), fmt(P.hr, 0) + L(' /dk', ' /min')]);
+  if (isN(P.sbp) || isN(P.dbp)) rows.push([L('Kan basıncı', 'Blood pressure'), fmt(P.sbp, 0) + '/' + fmt(P.dbp, 0) + ' mmHg']);
+  if (isN(P.hb)) rows.push(['Hb', fmt(P.hb, 1) + ' g/dL']);
+  if (isN(P.cr)) rows.push([L('Kreatinin', 'Creatinine'), fmt(P.cr, 2) + ' mg/dL']);
+  return rows;
+}
+function reportFig(el) {
+  const svg = el.querySelector('.fig svg');
+  if (!svg || !svg.innerHTML.trim()) return '';
+  const W = Math.round(svg.clientWidth) || 560, H = Math.round(svg.clientHeight) || 186;
+  return `<div class="rfig"><svg viewBox="0 0 ${W} ${H}" role="img">${svg.innerHTML}</svg></div>`;
+}
+function reportSection(c, el, n) {
+  compute(c, el);
+  const res = el._res || {}, dec = isDecision(c, res);
+  const out = (res.out || []).filter(Boolean);
+  const mod = GROUPS.find(g => g[0] === (SITE.group && c.g.includes(SITE.group) ? SITE.group : c.g[0]));
+  const ins = reportInputs(c, el, dec);
+  const head = !res.nobig && out[0] ? out[0] : null;
+  let h = `<section class="rs${dec ? ' rdec' : ''}"><header class="rsh"><p class="rk">${n ? n + '. ' : ''}${mod ? mod[1] : ''}${dec ? ` · <b>${L('Karar destek', 'Decision support')}</b>` : ''}</p><h2>${c.t}</h2>${c.d ? `<p class="rd">${c.d}</p>` : ''}</header>`;
+  if (head) h += `<div class="rsum ${head.f || ''}"><span class="rl">${head.l}</span><span class="rv">${head.vs}${head.u ? ` <small>${head.u}</small>` : ''}</span>${head.g ? `<span class="tag ${head.f || ''}">${head.g}</span>` : ''}</div>`;
+  h += `<h3>${L('Girilen değerler', 'Inputs')}</h3>`;
+  /* Girdiler iki sütunlu tabloda (etiket-değer çiftleri yan yana); ara başlıklar tam satır */
+  const cell = r => `<td class="ri">${r.l}${r.pt ? ` <em>${L('hasta', 'patient')}</em>` : ''}</td><td class="rvv${r.on ? ' on' : ''}">${escH(r.v)}</td>`;
+  let tb = '', pend = null;
+  const flush = () => { if (pend) { tb += `<tr>${cell(pend)}<td class="ri"></td><td class="rvv"></td></tr>`; pend = null; } };
+  ins.forEach(r => {
+    if (r.h) { flush(); tb += `<tr class="rh"><th colspan="4">${r.h}</th></tr>`; return; }
+    if (pend) { tb += `<tr>${cell(pend)}${cell(r)}</tr>`; pend = null; } else pend = r;
+  });
+  flush();
+  h += ins.length ? `<table class="rt rin4">${tb}</table>` : `<p class="rmut">${L('Değer girilmedi.', 'No values entered.')}</p>`;
+  const fig = reportFig(el);
+  if (res.pre || fig) h += `<h3>${L('Şema', 'Diagram')}</h3>` + (res.pre || '') + fig;
+  h += `<h3>${L('Hesaplanan sonuçlar', 'Results')}</h3>`;
+  h += out.length ? `<table class="rt rr"><thead><tr><th>${L('Parametre', 'Parameter')}</th><th>${L('Değer', 'Value')}</th><th>${L('Yorum', 'Interpretation')}</th></tr></thead><tbody>${out.map(r => `<tr><td>${r.l}</td><td><b>${r.vs}</b>${r.u ? ` ${r.u}` : ''}</td><td>${r.g ? `<span class="tag ${r.f || ''}">${r.g}</span>` : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="rmut">${res.empty || L('Sonuç için gerekli alanlar doldurulmadı.', 'The fields needed for a result were not filled in.')}</p>`;
+  if (res.html) h += res.html;
+  if (res.warn && res.warn.length) h += `<h3>${L('Uyarılar', 'Warnings')}</h3>` + res.warn.map(w => `<p class="warn">${w}</p>`).join('');
+  if (res.below) h += `<h3>${dec ? L('Kılavuz ölçütleri ve karar ayrıntısı', 'Guideline criteria and decision details') : L('Ayrıntı', 'Details')}</h3>` + res.below;
+  if (res.notes && res.notes.length) h += `<h3>${L('Notlar ve sınırlılıklar', 'Notes and limitations')}</h3><ul class="nt">${res.notes.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const refs = (c.r || []).filter(k => REFS[k]);
+  if (refs.length) h += `<h3>${L('Kaynaklar', 'References')}</h3><ol class="rref">${refs.map(k => `<li>${escH(REFS[k][0])}${REFS[k][1] ? ` doi:${escH(REFS[k][1])}` : ''}</li>`).join('')}</ol>`;
+  return h + '</section>';
+}
+function reportItems(scope, el) {
+  if (scope !== 'mod') return [[BY[el.dataset.id], el]];
+  const box = el.closest('.grid') || $('#main');
+  return $$('.card', box).map(x => [BY[x.dataset.id], x]).filter(([c, x]) => {
+    if (!c) return false;
+    compute(c, x);
+    return ((x._res || {}).out || []).filter(Boolean).length > 0 || x === el;
+  });
+}
+function reportHTML(items, scope, id) {
+  const now = new Date();
+  const when = now.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + now.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+  const pt = reportPatient();
+  const mod = GROUPS.find(g => g[0] === SITE.group);
+  const title = scope === 'mod' && mod ? mod[1] : strip(items[0][0].t);
+  const dec = items.some(([c, x]) => isDecision(c, x._res));
+  const fld = (k, l, ph) => `<label class="rin"><span>${l}</span><input name="${k}" value="${escH(id[k] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
+  return `<article class="rpage">
+  <header class="rhd"><div><p class="rbrand">EkoKat</p><h1>${L('Klinik hesaplama raporu', 'Clinical calculation report')}</h1><p class="rsub">${escH(title)}${items.length > 1 ? ' · ' + items.length + L(' hesaplayıcı', ' calculators') : ''}</p></div><p class="rdate">${when}</p></header>
+  <div class="rid">${fld('name', L('Hasta adı / protokol no', 'Patient name / record no'), L('isteğe bağlı', 'optional'))}${fld('dx', L('Tanı / endikasyon', 'Diagnosis / indication'), L('isteğe bağlı', 'optional'))}${fld('by', L('Değerlendiren', 'Assessed by'), L('isteğe bağlı', 'optional'))}</div>
+  <h3>${L('Hasta bilgileri', 'Patient details')}</h3>
+  <dl class="rptg">${pt.map(r => `<div><dt>${r[0]}</dt><dd>${escH(r[1])}</dd></div>`).join('')}</dl>
+  ${dec ? `<p class="rnote">${L('Bu rapor karar destek bölümleri içerir: kılavuz ölçütlerinin her biri karşılanma durumuyla, öneri sınıflarıyla ve kaynaklarıyla birlikte listelenmiştir. Son karar hastanın bütün klinik bilgileriyle hekim tarafından verilir.', 'This report contains decision-support sections: each guideline criterion is listed with whether it is met, its class of recommendation and its source. The final decision rests with the physician, using all clinical information about the patient.')}</p>` : ''}
+  ${items.map(([c, x], k) => reportSection(c, x, items.length > 1 ? k + 1 : 0)).join('')}
+  <footer class="rft"><div class="rsig"><span>${L('Hekim / imza', 'Physician / signature')}</span></div><p>${L('EkoKat klinik karar destek ve eğitim amaçlıdır; tıbbi cihaz değildir. Tanı ve tedavi kararı hekimin klinik değerlendirmesine aittir. Değerler tarayıcıda işlendi, hiçbir sunucuya gönderilmedi.', 'EkoKat is for clinical decision support and education; it is not a medical device. Diagnosis and treatment decisions rest with the physician\'s clinical judgement. Values were processed in the browser and sent to no server.')} ${escH(location.host + location.pathname)}</p></footer>
+</article>`;
+}
+function reportText(items) {
+  return items.map(([c, x]) => copyText(c, x)).join('\n\n');
 }

@@ -44,6 +44,59 @@ function clearPage(from) {
   const box = (from && from.closest('.grid')) || $('#main');
   $$('.card', box).forEach(el => { const c = BY[el.dataset.id]; if (c) clearCard(c, el); });
 }
+/* ---------- Rapor penceresi ---------- */
+const RID = {}; /* isteğe bağlı kimlik alanları (ad, tanı, değerlendiren): yalnız bellekte, hiçbir yere kaydedilmez */
+let repFrom = null, repScope = 'card', repTitle = '';
+function renderReport() {
+  const r = $('#rep');
+  if (!r || !repFrom) return;
+  const box = repFrom.closest('.grid') || $('#main');
+  const many = $$('.card', box).length > 1;
+  const items = reportItems(repScope, repFrom);
+  r.innerHTML = `<div class="rtb"><div class="rtb-in">${many ? `<fieldset class="fld seg rsc"><legend class="fl">${L('Rapor kapsamı', 'Report scope')}</legend><div class="sg"><label><input type="radio" name="rscope" value="card"${repScope === 'card' ? ' checked' : ''}><span>${L('Bu kart', 'This card')}</span></label><label><input type="radio" name="rscope" value="mod"${repScope === 'mod' ? ' checked' : ''}><span>${L('Modüldeki dolu kartlar', 'Filled cards in module')}</span></label></div></fieldset>` : ''}<div class="rbt"><button type="button" class="btn" data-rep="print">${L('PDF olarak kaydet / yazdır', 'Save as PDF / print')}</button><button type="button" class="btn gh" data-rep="copy">${L('Metni kopyala', 'Copy text')}</button><button type="button" class="btn gh" data-rep="close">${L('Kapat', 'Close')}</button></div></div><p class="rtip">${L('Yazdırma penceresinde hedef olarak “PDF olarak kaydet”i seçin. Ad, tanı ve değerlendiren alanları isteğe bağlıdır ve hiçbir yere kaydedilmez.', 'In the print dialog choose “Save as PDF” as the destination. The name, diagnosis and assessor fields are optional and are not stored anywhere.')}</p></div>` + reportHTML(items, repScope, RID);
+}
+function openReport(el, scope) {
+  repFrom = el; repScope = scope || 'card';
+  let r = $('#rep');
+  if (!r) {
+    r = document.createElement('div');
+    r.id = 'rep'; r.className = 'rep'; r.hidden = true;
+    r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', L('Rapor', 'Report'));
+    document.body.appendChild(r);
+    r.addEventListener('input', e => { if (e.target.closest('.rid')) RID[e.target.name] = e.target.value; });
+    r.addEventListener('change', e => { if (e.target.name === 'rscope') { repScope = e.target.value; renderReport(); } });
+    r.addEventListener('click', e => {
+      const b = e.target.closest('[data-rep]');
+      if (!b) return;
+      if (b.dataset.rep === 'close') closeReport();
+      if (b.dataset.rep === 'copy') doCopy(b, reportText(reportItems(repScope, repFrom)));
+      if (b.dataset.rep === 'print') printReport();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#rep').hidden) closeReport(); });
+  }
+  renderReport();
+  r.hidden = false;
+  document.body.classList.add('rep-on');
+  r.scrollTop = 0;
+  const pb = r.querySelector('[data-rep="print"]');
+  if (pb) pb.focus({ preventScroll: true });
+}
+function printReport() {
+  repTitle = document.title;
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  document.title = 'EkoKat_' + L('rapor', 'report') + '_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes());
+  const back = () => { if (repTitle) { document.title = repTitle; repTitle = ''; } window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back);
+  window.print();
+  setTimeout(back, 60000);
+}
+function closeReport() {
+  const r = $('#rep');
+  if (r) { r.hidden = true; r.innerHTML = ''; }
+  document.body.classList.remove('rep-on');
+  const b = repFrom && repFrom.isConnected && repFrom.querySelector('[data-act="report"]');
+  if (b) b.focus({ preventScroll: true });
+}
 function flash(el) {
   if (!el) return;
   el.classList.remove('hl');
@@ -109,6 +162,7 @@ function start() {
       if (!b) return;
       const el = b.closest('.card'), c = el && BY[el.dataset.id];
       if (!c) return;
+      if (b.dataset.act === 'report') openReport(el, 'card');
       if (b.dataset.act === 'copy') doCopy(b, copyText(c, el));
       if (b.dataset.act === 'clear') {
         clearPage(el);
