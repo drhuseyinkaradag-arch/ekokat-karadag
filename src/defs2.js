@@ -6,33 +6,46 @@ const SEV = L('Ağır', 'Severe'), MOD = L('Orta', 'Moderate'), MILD = L('Hafif'
 const sev = t => SEV + ' (' + t + ')', mild = t => MILD + ' (' + t + ')';
 const YES = L('Evet', 'Yes'), NO = L('Hayır', 'No');
 
+/* Pediatrik z-skoru referansları: hangi yapıyı kapsadıkları ve hesap */
+const ZREF = {
+  phn: { n: 'PHN (Lopez 2017)', has: k => !!K.PHN[k], z: (k, x, v) => K.phnZ(k, x, v.bsa), at: (k, z, v) => K.phnAt(k, z, v.bsa) },
+  det: { n: 'Detroit (Pettersen 2008)', has: k => !!K.DET[k], z: (k, x, v) => K.detZ(k, x, v.bsa), at: (k, z, v) => K.detAt(k, z, v.bsa) },
+  can: { n: 'Cantinotti (2017)', has: k => !!K.CAN[k], z: (k, x, v) => K.canZ(k, x, v.bsa), at: (k, z, v) => K.canAt(k, z, v.bsa) },
+  kam: { n: 'Kampmann (2000)', has: k => !!K.KAMP[k], z: (k, x, v) => K.kampZ(k, x, v.bsaD, v.w), at: (k, z, v) => K.kampAt(k, z, v.bsaD, v.w) }
+};
 def({
   id: 'phn', g: 'zskor', wide: true, cols: 2,
   t: L('Yapı z-skorları: pediatrik referans seçimi', 'Structure z-scores: choice of paediatric reference'),
-  d: L('PHN (Lopez 2017, 3215 çocuk) ya da Detroit (Pettersen 2008, 782 çocuk) referansı; VYA Haycock. Boş bırakılan yapı atlanır.', 'PHN (Lopez 2017, 3215 children) or Detroit (Pettersen 2008, 782 children) reference; BSA by Haycock. Structures left blank are skipped.'),
-  kw: 'z skor referans detroit pettersen phn lopez anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score annulus root arch isthmus pulmonary artery tricuspid',
-  r: ['lopez17', 'pettersen08', 'lopez10'],
-  f: [S('ref', L('Referans', 'Reference'), [['phn', 'PHN 2017'], ['det', 'Detroit 2008']]), N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
+  d: L('PHN (Lopez 2017), Detroit (Pettersen 2008), Cantinotti (2017) ya da Kampmann (2000, M-mod) referansı. Boş bırakılan yapı atlanır.', 'PHN (Lopez 2017), Detroit (Pettersen 2008), Cantinotti (2017) or Kampmann (2000, M-mode) reference. Structures left blank are skipped.'),
+  kw: 'z skor referans detroit pettersen cantinotti kampmann phn lopez nomogram anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score reference annulus root arch isthmus pulmonary artery tricuspid',
+  r: ['lopez17', 'pettersen08', 'cantinotti17', 'kampmann00', 'lopez10'],
+  f: [S('ref', L('Referans', 'Reference'), [['phn', 'PHN 2017'], ['det', 'Detroit 2008'], ['can', 'Cantinotti 2017'], ['kam', 'Kampmann 2000']], { wide: true }), N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
   run(v, D) {
-    if (!isN(v.bsa)) return { empty: L('Boy ve kilo girin.', 'Enter height and weight.') };
-    const det = v.ref === 'det';
-    const has = k => !det || !!K.DET[k];
-    const zf = (k, x) => det ? K.detZ(k, x, v.bsa) : K.phnZ(k, x, v.bsa), at = (k, z) => det ? K.detAt(k, z, v.bsa) : K.phnAt(k, z, v.bsa);
-    const miss = PHN_PANEL.filter(p => isN(v[p[0]]) && !has(p[0])).map(p => K.PHN[p[0]].l);
-    const rows = PHN_PANEL.filter(p => isN(v[p[0]]) && has(p[0])).map(p => {
-      const k = p[0], z0 = zf(k, v[k]), z = Math.abs(z0) < 0.005 ? 0 : z0, lo = at(k, -2), hi = at(k, 2), g = zG(z);
-      return { k, l: K.PHN[k].l, x: v[k], z, lo, hi, g };
+    const R = ZREF[v.ref] || ZREF.phn, kam = R === ZREF.kam;
+    const V = Object.assign({}, v, { bsaD: D.bsaD, w: D.w });
+    if (kam ? !isN(D.bsaD) : !isN(v.bsa)) return { empty: L('Boy ve kilo girin.', 'Enter height and weight.') };
+    const entered = PHN_PANEL.filter(p => isN(v[p[0]]));
+    const miss = entered.filter(p => !R.has(p[0])).map(p => K.PHN[p[0]].l);
+    const rows = [], outR = [];
+    entered.filter(p => R.has(p[0])).forEach(p => {
+      const k = p[0], z0 = R.z(k, v[k], V);
+      if (!isN(z0)) { outR.push(K.PHN[k].l); return; }
+      const z = Math.abs(z0) < 0.005 ? 0 : z0;
+      rows.push({ k, l: K.PHN[k].l, x: v[k], z, lo: R.at(k, -2, V), hi: R.at(k, 2, V), g: zG(z) });
     });
-    if (!rows.length) return {};
+    const warn = [];
+    if (miss.length) warn.push(R.n + L(' referansında bulunmayan, atlanan yapılar: ', ' does not cover these structures (skipped): ') + miss.join(', '));
+    if (outR.length) warn.push(L('Referans aralığının dışında, hesaplanmadı: ', 'Outside the reference range, not calculated: ') + outR.join(', '));
+    if (R === ZREF.det && v.bsa > 2) warn.push(L('Detroit denklemleri VYA ≤2,0 m² için güvenilirdir.', 'The Detroit equations are reliable for BSA ≤2.0 m².'));
+    if (R === ZREF.can && (v.bsa < 0.12 || v.bsa > 2.12)) warn.push(L('Cantinotti verisi VYA 0,12–2,12 m² aralığındadır.', 'Cantinotti data cover BSA 0.12–2.12 m².'));
+    if (kam) warn.push(L('Kampmann: M-mod ölçümler (LV, İVS, arka duvar diyastolde; aort kökü diyastol sonunda), VYA DuBois (' + fmt(D.bsaD, 2) + ' m²); 2–4 kg yenidoğanda kiloya göre tablo.', 'Kampmann: M-mode measurements (LV, IVS, posterior wall in diastole; aortic root at end-diastole), BSA by DuBois (' + fmt(D.bsaD, 2) + ' m²); weight-based table for 2–4 kg neonates.'));
+    if (R === ZREF.can) warn.push(L('Cantinotti\'de pulmoner anulus parasternal uzun eksende ölçülür; PSAX alanı bu referansta kullanılmaz.', 'Cantinotti measured the pulmonary annulus in the parasternal long axis; the PSAX field is not used for this reference.'));
+    if (isN(D.age) && D.age >= 19) warn.push(L('Bu referanslar çocuklar içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'These references are paediatric; in adults use the Devereux z-score for the aortic root.'));
+    if (!rows.length) return { out: [T(L('Referans', 'Reference'), R.n)], warn };
     const html = `<div class="zs"><div class="zh"><span></span><span class="za"><i style="left:${zPos(-2)}%">−2</i><i style="left:${zPos(0)}%">0</i><i style="left:${zPos(2)}%">+2</i><i style="left:${zPos(4)}%">+4</i><i style="left:${zPos(6)}%">+6</i></span><span>z</span><span>${L('Normal (±2)', 'Normal (±2)')}</span></div>${rows.map(r => `<div class="zr"><span class="zl">${r.l}<small> ${fmt(r.x, 0)} mm</small></span><span class="zt"><b class="band" style="left:${zPos(-2)}%;width:${zPos(2) - zPos(-2)}%"></b><b class="dot ${r.g.f}" style="left:${zPos(r.z)}%"></b></span><span class="zv ${r.g.f}">${fmt(r.z, 1)}</span><span class="zn">${fmt(r.lo, 0)}–${fmt(r.hi, 0)}</span></div>`).join('')}</div>`;
     const ab = rows.filter(r => Math.abs(r.z) >= 2);
-    const out = [T(L('Anormal yapı (|z| ≥2)', 'Abnormal structures (|z| ≥2)'), ab.length ? ab.map(r => r.l + ' ' + fmt(r.z, 1)).join('; ') : L('Yok', 'None'), ab.length ? GR(ab.length + L(' yapı', ab.length === 1 ? ' structure' : ' structures'), 'hi') : GR(L('Hepsi normal', 'All normal'), 'ok'))];
-    const warn = [];
-    if (miss.length) warn.push(L('Detroit referansında bulunmayan, atlanan yapılar: ', 'Not in the Detroit reference, skipped: ') + miss.join(', '));
-    if (det && v.bsa > 2) warn.push(L('Detroit denklemleri VYA ≤2,0 m² için güvenilirdir.', 'The Detroit equations are reliable for BSA ≤2.0 m².'));
-    if (isN(D.age) && D.age >= 19) warn.push(L('PHN verisi 0–18 yaş içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'PHN data cover 0–18 years; in adults use the Devereux z-score for the aortic root.'));
-    out.unshift(T(L('Referans', 'Reference'), det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)'));
-    return { out, html, warn, copy: [(det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)')].concat(rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2))) };
+    const out = [T(L('Referans', 'Reference'), R.n), T(L('Anormal yapı (|z| ≥2)', 'Abnormal structures (|z| ≥2)'), ab.length ? ab.map(r => r.l + ' ' + fmt(r.z, 1)).join('; ') : L('Yok', 'None'), ab.length ? GR(ab.length + L(' yapı', ab.length === 1 ? ' structure' : ' structures'), 'hi') : GR(L('Hepsi normal', 'All normal'), 'ok'))];
+    return { out, html, warn, copy: [R.n].concat(rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2))) };
   }
 });
 

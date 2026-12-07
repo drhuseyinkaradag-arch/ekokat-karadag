@@ -81,6 +81,44 @@
   K.detZ = (key, mm, bsa) => { const c = K.DET[key]; return c && mm > 0 ? (Math.log(mm / 10) - detLn(c, bsa)) / Math.sqrt(c[4]) : null; };
   K.detAt = (key, z, bsa) => { const c = K.DET[key]; return c ? 10 * Math.exp(detLn(c, bsa) + z * Math.sqrt(c[4])) : null; };
 
+  /* ---------------- Kampmann 2000 (Heart 83:667) — M-mod, Tablo 1 (2–4 kg, kiloya göre) ve Tablo 2 (VYA DuBois 0,25–2,0) ----------------
+     Her satır [ortalama − 2SD, ortalama, ortalama + 2SD] mm; satırlar arası doğrusal ara değer. z ortalamanın altında ve üstünde ayrı SD ile. */
+  K.KAMP = {
+    bsa: [0.25, 0.275, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2.0], wt: [2.0, 2.5, 3.0, 3.5, 4.0],
+    LVEDD: { b: [[16.4, 20.0, 23.6], [17.0, 21.2, 25.4], [18.0, 22.9, 25.8], [19.0, 23.6, 27.2], [21.0, 26.0, 31.0], [22.0, 27.1, 32.1], [23.4, 29.0, 34.6], [25.6, 31.0, 36.4], [26.0, 31.6, 37.2], [27.2, 33.2, 39.2], [27.4, 33.9, 40.4], [29.6, 35.8, 42.0], [31.0, 37.1, 43.2], [31.7, 38.5, 45.3], [32.5, 39.4, 46.3], [35.5, 41.7, 47.9], [35.8, 42.4, 49.0], [37.3, 43.3, 49.3], [39.0, 45.4, 51.8], [36.8, 46.8, 54.8], [45.4, 53.4, 61.4]],
+      w: [[15.0, 17.1, 19.2], [15.0, 18.1, 21.1], [15.1, 18.2, 21.3], [15.4, 18.8, 22.2], [16.5, 19.9, 23.3]] },
+    LVST: { b: [[2.4, 3.8, 5.2], [2.4, 3.8, 5.2], [2.5, 3.9, 5.3], [2.5, 3.9, 5.3], [2.6, 4.1, 5.6], [2.6, 4.2, 5.8], [2.7, 4.3, 5.9], [3.1, 4.6, 6.1], [3.3, 4.8, 6.3], [3.3, 4.8, 6.3], [3.5, 5.0, 6.5], [3.6, 5.2, 6.8], [3.8, 5.6, 7.4], [4.0, 5.8, 7.6], [4.3, 6.2, 8.1], [4.7, 6.5, 8.3], [4.8, 6.6, 8.4], [4.9, 6.7, 8.5], [5.2, 7.4, 9.6], [5.6, 8.0, 10.4], [6.8, 9.3, 11.8]],
+      w: [[2.1, 3.5, 4.7], [2.1, 3.5, 4.7], [2.3, 3.6, 4.9], [2.3, 3.7, 5.1], [2.4, 3.8, 5.2]] },
+    LVPWT: { b: [[2.6, 3.6, 4.6], [2.7, 3.8, 4.9], [2.8, 4.1, 5.4], [2.8, 4.1, 5.4], [2.9, 4.2, 5.5], [3.1, 4.6, 6.1], [3.1, 4.6, 6.1], [3.3, 4.8, 6.3], [3.3, 4.8, 6.3], [3.4, 4.9, 6.4], [3.5, 5.2, 6.9], [3.6, 5.7, 7.8], [3.7, 5.9, 8.1], [3.7, 5.9, 8.1], [3.9, 6.3, 8.7], [4.0, 6.6, 9.2], [4.3, 6.9, 9.5], [4.3, 6.9, 9.5], [4.9, 7.7, 10.5], [5.1, 8.1, 11.1], [5.1, 8.1, 11.1]],
+      w: [[1.9, 2.7, 3.5], [2.2, 3.2, 4.2], [2.4, 3.5, 4.6], [2.5, 3.6, 4.7], [2.6, 3.7, 4.8]] },
+    ROOT: { b: [[8.0, 10.4, 12.8], [8.6, 11.1, 13.6], [9.0, 11.3, 13.6], [10.0, 12.0, 14.0], [10.9, 12.9, 14.9], [11.9, 14.1, 16.3], [12.2, 14.9, 17.7], [12.6, 15.2, 17.8], [12.8, 15.6, 18.4], [13.2, 16.2, 19.2], [13.5, 16.9, 20.3], [14.5, 17.9, 21.3], [15.1, 18.7, 22.3], [16.3, 19.9, 23.5], [17.5, 20.9, 24.3], [17.5, 21.0, 24.5], [17.5, 21.7, 25.9], [17.9, 22.7, 27.5], [18.2, 23.6, 29.0], [18.2, 24.4, 30.6], [23.0, 27.4, 31.8]],
+      w: [[6.9, 8.2, 9.5], [7.4, 8.8, 10.2], [7.5, 9.1, 10.7], [7.5, 9.3, 11.1], [7.6, 9.6, 11.6]] },
+  };
+  const kInt = (xs, rows, x) => {
+    if (x < xs[0] || x > xs[xs.length - 1]) return null;
+    let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++;
+    const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+    return [0, 1, 2].map(j => rows[i][j] + t * (rows[i + 1][j] - rows[i][j]));
+  };
+  /* bsaD: DuBois VYA; w: kilo. VYA <0,25 ve kilo 2–4 kg ise Tablo 1 kullanılır. */
+  K.kampRow = (key, bsaD, w) => {
+    const T = K.KAMP[key]; if (!T || !isFinite(bsaD)) return null;
+    if (bsaD < 0.25 && isFinite(w) && w >= 2 && w <= 4) { const r = kInt(K.KAMP.wt, T.w, w); return r && { r, by: 'w' }; }
+    const r = kInt(K.KAMP.bsa, T.b, bsaD); return r && { r, by: 'bsa' };
+  };
+  K.kampZ = (key, mm, bsaD, w) => { const o = K.kampRow(key, bsaD, w); if (!o || !(mm > 0)) return null; const [lo, m, hi] = o.r; return mm >= m ? (mm - m) / ((hi - m) / 2) : (mm - m) / ((m - lo) / 2); };
+  K.kampAt = (key, z, bsaD, w) => { const o = K.kampRow(key, bsaD, w); if (!o) return null; const [lo, m, hi] = o.r; return z >= 0 ? m + z * (hi - m) / 2 : m + z * (m - lo) / 2; };
+
+  /* ---------------- Cantinotti 2017 (J Cardiol 69:208), Tablo 4 ----------------
+     ln(y, mm) = a + b·ln(VYA Haycock); z = (ln ölçüm − (a + b·ln VYA)) / SEE. 0–17 yaş, VYA 0,12–2,12 m². */
+  K.CAN = {
+    TVLAT: [3.187, 0.466, 0.140], MVLAT: [3.161, 0.471, 0.087], ANN: [2.750, 0.515, 0.088], ROOT: [3.051, 0.481, 0.092], STJ: [2.797, 0.512, 0.098],
+    AAO: [2.949, 0.486, 0.096], ARCHPROX: [2.742, 0.515, 0.121], ARCHDIST: [2.572, 0.521, 0.124], ISTH: [2.356, 0.550, 0.146],
+    PVLAX: [2.908, 0.538, 0.113], MPA: [2.945, 0.489, 0.112], RPA: [2.397, 0.558, 0.145], LPA: [2.383, 0.569, 0.159]
+  };
+  K.canZ = (key, mm, bsa) => { const c = K.CAN[key]; return c && mm > 0 && bsa > 0 ? (Math.log(mm) - (c[0] + c[1] * Math.log(bsa))) / c[2] : null; };
+  K.canAt = (key, z, bsa) => { const c = K.CAN[key]; return c && bsa > 0 ? Math.exp(c[0] + c[1] * Math.log(bsa) + z * c[2]) : null; };
+
   /* ---------------- Boston koroner z (McCrindle 2007), cm ---------------- */
   K.BOS = {
     LMCA: [0.31747, 0.36008, -0.02887, 0.03040, 0.01514],
@@ -954,6 +992,8 @@ const REFS = {
   lopez10: ['Lopez L, Colan SD, Frommelt PC, et al. Recommendations for quantification methods during the performance of a pediatric echocardiogram. J Am Soc Echocardiogr. 2010;23(5):465-95.', '10.1016/j.echo.2010.03.019', L('ASE 2010 pediatrik', 'ASE 2010 paediatric'), 'e'],
   nagueh16: ['Nagueh SF, Smiseth OA, Appleton CP, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography: an update from the ASE and EACVI. J Am Soc Echocardiogr. 2016;29(4):277-314.', '10.1016/j.echo.2016.01.011', 'ASE/EACVI 2016', 'e'],
   pettersen08: ['Pettersen MD, Du W, Skeens ME, Humes RA. Regression equations for calculation of z scores of cardiac structures in a large cohort of healthy infants, children, and adolescents: an echocardiographic study. J Am Soc Echocardiogr. 2008;21(8):922-34.', '10.1016/j.echo.2008.02.006', 'Pettersen 2008', 'n'],
+  cantinotti17: ['Cantinotti M, Giordano R, Scalese M, Murzi B, Assanta N, Spadoni I, et al. Nomograms for two-dimensional echocardiography derived valvular and arterial dimensions in Caucasian children. J Cardiol. 2017;69(1):208-15.', '10.1016/j.jjcc.2016.03.010', 'Cantinotti 2017', 'n'],
+  kampmann00: ['Kampmann C, Wiethoff CM, Wenzel A, Stolz G, Betancor M, Wippermann CF, et al. Normal values of M mode echocardiographic measurements of more than 2000 healthy infants and children in central Europe. Heart. 2000;83(6):667-72.', '10.1136/heart.83.6.667', 'Kampmann 2000', 'n'],
   lopez17: ['Lopez L, Colan S, Stylianou M, et al. Relationship of echocardiographic z scores adjusted for body surface area to age, sex, race, and ethnicity: the Pediatric Heart Network Normal Echocardiogram Database. Circ Cardiovasc Imaging. 2017;10(11):e006979.', '10.1161/CIRCIMAGING.117.006979', 'PHN 2017', 'n'],
   devereux12: ['Devereux RB, de Simone G, Arnett DK, et al. Normal limits in relation to age, body size and gender of two-dimensional echocardiographic aortic root dimensions in persons ≥15 years of age. Am J Cardiol. 2012;110(8):1189-94.', '10.1016/j.amjcard.2012.05.063', 'Devereux 2012', 'n'],
   mccrindle07: ['McCrindle BW, Li JS, Minich LL, et al. Coronary artery involvement in children with Kawasaki disease: risk factors from analysis of serial normalized measurements. Circulation. 2007;116(2):174-9.', '10.1161/CIRCULATIONAHA.107.690875', L('Boston koroner', 'Boston coronary'), 'n'],
@@ -1636,33 +1676,46 @@ const SEV = L('Ağır', 'Severe'), MOD = L('Orta', 'Moderate'), MILD = L('Hafif'
 const sev = t => SEV + ' (' + t + ')', mild = t => MILD + ' (' + t + ')';
 const YES = L('Evet', 'Yes'), NO = L('Hayır', 'No');
 
+/* Pediatrik z-skoru referansları: hangi yapıyı kapsadıkları ve hesap */
+const ZREF = {
+  phn: { n: 'PHN (Lopez 2017)', has: k => !!K.PHN[k], z: (k, x, v) => K.phnZ(k, x, v.bsa), at: (k, z, v) => K.phnAt(k, z, v.bsa) },
+  det: { n: 'Detroit (Pettersen 2008)', has: k => !!K.DET[k], z: (k, x, v) => K.detZ(k, x, v.bsa), at: (k, z, v) => K.detAt(k, z, v.bsa) },
+  can: { n: 'Cantinotti (2017)', has: k => !!K.CAN[k], z: (k, x, v) => K.canZ(k, x, v.bsa), at: (k, z, v) => K.canAt(k, z, v.bsa) },
+  kam: { n: 'Kampmann (2000)', has: k => !!K.KAMP[k], z: (k, x, v) => K.kampZ(k, x, v.bsaD, v.w), at: (k, z, v) => K.kampAt(k, z, v.bsaD, v.w) }
+};
 def({
   id: 'phn', g: 'zskor', wide: true, cols: 2,
   t: L('Yapı z-skorları: pediatrik referans seçimi', 'Structure z-scores: choice of paediatric reference'),
-  d: L('PHN (Lopez 2017, 3215 çocuk) ya da Detroit (Pettersen 2008, 782 çocuk) referansı; VYA Haycock. Boş bırakılan yapı atlanır.', 'PHN (Lopez 2017, 3215 children) or Detroit (Pettersen 2008, 782 children) reference; BSA by Haycock. Structures left blank are skipped.'),
-  kw: 'z skor referans detroit pettersen phn lopez anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score annulus root arch isthmus pulmonary artery tricuspid',
-  r: ['lopez17', 'pettersen08', 'lopez10'],
-  f: [S('ref', L('Referans', 'Reference'), [['phn', 'PHN 2017'], ['det', 'Detroit 2008']]), N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
+  d: L('PHN (Lopez 2017), Detroit (Pettersen 2008), Cantinotti (2017) ya da Kampmann (2000, M-mod) referansı. Boş bırakılan yapı atlanır.', 'PHN (Lopez 2017), Detroit (Pettersen 2008), Cantinotti (2017) or Kampmann (2000, M-mode) reference. Structures left blank are skipped.'),
+  kw: 'z skor referans detroit pettersen cantinotti kampmann phn lopez nomogram anulus kök arkus istmus pulmoner arter lvedd mitral triküspit z-score reference annulus root arch isthmus pulmonary artery tricuspid',
+  r: ['lopez17', 'pettersen08', 'cantinotti17', 'kampmann00', 'lopez10'],
+  f: [S('ref', L('Referans', 'Reference'), [['phn', 'PHN 2017'], ['det', 'Detroit 2008'], ['can', 'Cantinotti 2017'], ['kam', 'Kampmann 2000']], { wide: true }), N('bsa', VYAH, 'm²', { p: 'bsaH' })].concat(PHN_PANEL.map(p => N(p[0], K.PHN[p[0]].l, K.PHN[p[0]].u, { v: p[1] }))),
   run(v, D) {
-    if (!isN(v.bsa)) return { empty: L('Boy ve kilo girin.', 'Enter height and weight.') };
-    const det = v.ref === 'det';
-    const has = k => !det || !!K.DET[k];
-    const zf = (k, x) => det ? K.detZ(k, x, v.bsa) : K.phnZ(k, x, v.bsa), at = (k, z) => det ? K.detAt(k, z, v.bsa) : K.phnAt(k, z, v.bsa);
-    const miss = PHN_PANEL.filter(p => isN(v[p[0]]) && !has(p[0])).map(p => K.PHN[p[0]].l);
-    const rows = PHN_PANEL.filter(p => isN(v[p[0]]) && has(p[0])).map(p => {
-      const k = p[0], z0 = zf(k, v[k]), z = Math.abs(z0) < 0.005 ? 0 : z0, lo = at(k, -2), hi = at(k, 2), g = zG(z);
-      return { k, l: K.PHN[k].l, x: v[k], z, lo, hi, g };
+    const R = ZREF[v.ref] || ZREF.phn, kam = R === ZREF.kam;
+    const V = Object.assign({}, v, { bsaD: D.bsaD, w: D.w });
+    if (kam ? !isN(D.bsaD) : !isN(v.bsa)) return { empty: L('Boy ve kilo girin.', 'Enter height and weight.') };
+    const entered = PHN_PANEL.filter(p => isN(v[p[0]]));
+    const miss = entered.filter(p => !R.has(p[0])).map(p => K.PHN[p[0]].l);
+    const rows = [], outR = [];
+    entered.filter(p => R.has(p[0])).forEach(p => {
+      const k = p[0], z0 = R.z(k, v[k], V);
+      if (!isN(z0)) { outR.push(K.PHN[k].l); return; }
+      const z = Math.abs(z0) < 0.005 ? 0 : z0;
+      rows.push({ k, l: K.PHN[k].l, x: v[k], z, lo: R.at(k, -2, V), hi: R.at(k, 2, V), g: zG(z) });
     });
-    if (!rows.length) return {};
+    const warn = [];
+    if (miss.length) warn.push(R.n + L(' referansında bulunmayan, atlanan yapılar: ', ' does not cover these structures (skipped): ') + miss.join(', '));
+    if (outR.length) warn.push(L('Referans aralığının dışında, hesaplanmadı: ', 'Outside the reference range, not calculated: ') + outR.join(', '));
+    if (R === ZREF.det && v.bsa > 2) warn.push(L('Detroit denklemleri VYA ≤2,0 m² için güvenilirdir.', 'The Detroit equations are reliable for BSA ≤2.0 m².'));
+    if (R === ZREF.can && (v.bsa < 0.12 || v.bsa > 2.12)) warn.push(L('Cantinotti verisi VYA 0,12–2,12 m² aralığındadır.', 'Cantinotti data cover BSA 0.12–2.12 m².'));
+    if (kam) warn.push(L('Kampmann: M-mod ölçümler (LV, İVS, arka duvar diyastolde; aort kökü diyastol sonunda), VYA DuBois (' + fmt(D.bsaD, 2) + ' m²); 2–4 kg yenidoğanda kiloya göre tablo.', 'Kampmann: M-mode measurements (LV, IVS, posterior wall in diastole; aortic root at end-diastole), BSA by DuBois (' + fmt(D.bsaD, 2) + ' m²); weight-based table for 2–4 kg neonates.'));
+    if (R === ZREF.can) warn.push(L('Cantinotti\'de pulmoner anulus parasternal uzun eksende ölçülür; PSAX alanı bu referansta kullanılmaz.', 'Cantinotti measured the pulmonary annulus in the parasternal long axis; the PSAX field is not used for this reference.'));
+    if (isN(D.age) && D.age >= 19) warn.push(L('Bu referanslar çocuklar içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'These references are paediatric; in adults use the Devereux z-score for the aortic root.'));
+    if (!rows.length) return { out: [T(L('Referans', 'Reference'), R.n)], warn };
     const html = `<div class="zs"><div class="zh"><span></span><span class="za"><i style="left:${zPos(-2)}%">−2</i><i style="left:${zPos(0)}%">0</i><i style="left:${zPos(2)}%">+2</i><i style="left:${zPos(4)}%">+4</i><i style="left:${zPos(6)}%">+6</i></span><span>z</span><span>${L('Normal (±2)', 'Normal (±2)')}</span></div>${rows.map(r => `<div class="zr"><span class="zl">${r.l}<small> ${fmt(r.x, 0)} mm</small></span><span class="zt"><b class="band" style="left:${zPos(-2)}%;width:${zPos(2) - zPos(-2)}%"></b><b class="dot ${r.g.f}" style="left:${zPos(r.z)}%"></b></span><span class="zv ${r.g.f}">${fmt(r.z, 1)}</span><span class="zn">${fmt(r.lo, 0)}–${fmt(r.hi, 0)}</span></div>`).join('')}</div>`;
     const ab = rows.filter(r => Math.abs(r.z) >= 2);
-    const out = [T(L('Anormal yapı (|z| ≥2)', 'Abnormal structures (|z| ≥2)'), ab.length ? ab.map(r => r.l + ' ' + fmt(r.z, 1)).join('; ') : L('Yok', 'None'), ab.length ? GR(ab.length + L(' yapı', ab.length === 1 ? ' structure' : ' structures'), 'hi') : GR(L('Hepsi normal', 'All normal'), 'ok'))];
-    const warn = [];
-    if (miss.length) warn.push(L('Detroit referansında bulunmayan, atlanan yapılar: ', 'Not in the Detroit reference, skipped: ') + miss.join(', '));
-    if (det && v.bsa > 2) warn.push(L('Detroit denklemleri VYA ≤2,0 m² için güvenilirdir.', 'The Detroit equations are reliable for BSA ≤2.0 m².'));
-    if (isN(D.age) && D.age >= 19) warn.push(L('PHN verisi 0–18 yaş içindir; erişkinde aort kökü için Devereux z-skorunu kullanın.', 'PHN data cover 0–18 years; in adults use the Devereux z-score for the aortic root.'));
-    out.unshift(T(L('Referans', 'Reference'), det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)'));
-    return { out, html, warn, copy: [(det ? 'Detroit (Pettersen 2008)' : 'PHN (Lopez 2017)')].concat(rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2))) };
+    const out = [T(L('Referans', 'Reference'), R.n), T(L('Anormal yapı (|z| ≥2)', 'Abnormal structures (|z| ≥2)'), ab.length ? ab.map(r => r.l + ' ' + fmt(r.z, 1)).join('; ') : L('Yok', 'None'), ab.length ? GR(ab.length + L(' yapı', ab.length === 1 ? ' structure' : ' structures'), 'hi') : GR(L('Hepsi normal', 'All normal'), 'ok'))];
+    return { out, html, warn, copy: [R.n].concat(rows.map(r => r.l + ': ' + fmt(r.x, 1) + ' → z ' + fmt(r.z, 2))) };
   }
 });
 

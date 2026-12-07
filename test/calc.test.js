@@ -59,6 +59,13 @@ near('Detroit LVEDD ort. VYA 1,0', K.detAt('LVEDD', 0, 1.0), 40.4, 0.1);
 near('Detroit z geri dönüşüm', K.detZ('ROOT', K.detAt('ROOT', 2, 0.5), 0.5), 2, 1e-9);
 near('Detroit kök ≈ PHN kök (VYA 0,5)', K.detAt('ROOT', 0, 0.5), K.phnAt('ROOT', 0, 0.5), 0.5);
 
+// Cantinotti 2017 ve Kampmann 2000: makale tablolarıyla birebir
+near('Cantinotti aort anulusu VYA 1,0', K.canAt('ANN', 0, 1.0), 15.64, 0.01);
+near('Cantinotti RPA +2SD VYA 1,7', K.canAt('RPA', 2, 1.7), 19.75, 0.01);
+near('Kampmann LVEDD VYA 1,0 ort.', K.kampAt('LVEDD', 0, 1.0, 30), 38.5, 1e-9);
+near('Kampmann 3 kg yenidoğan LVEDD +2SD', K.kampAt('LVEDD', 2, 0.2, 3), 21.3, 1e-9);
+near('Kampmann z üst sınır', K.kampZ('LVEDD', 45.3, 1.0, 30), 2, 1e-9);
+
 // Aort — Marfan örneği
 const ao = K.aorta({ dx: 'marfan', root: 46, asc: 34, prev: 42, months: 12, age: 17, sex: 'M', h: 182, bsa: bH, rf: {} });
 is('Marfan büyüme hızı', Math.round(ao.m.growth), 4);
